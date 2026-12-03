@@ -1,4 +1,4 @@
-const CACHE = 'stardental-pwa-v1';
+const CACHE = 'stardental-pwa-v2';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.json', './Logo.jpeg', './Carga.jpeg'];
 
 self.addEventListener('install', (e) => {

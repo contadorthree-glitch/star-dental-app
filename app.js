@@ -248,8 +248,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   try { modoGuardado = localStorage.getItem('sd_logo') || 'tornasol'; } catch (e) { }
   aplicarModoLogo(modoGuardado);
   $$('.logo-fx').forEach((el) => { el.onclick = siguienteModoLogo; });
-  $('#lgInfo').textContent = [S.cfg.TELEFONO, S.cfg.DIRECCION].filter(Boolean).join(' Â· ');
-  $('#lgFoot').textContent = `${S.cfg.nombre || 'STAR DENTAL'} Â· Portal v${S.cfg.version || '1.0'}`;
+  if ($('#lgInfo')) $('#lgInfo').textContent = [S.cfg.TELEFONO, S.cfg.DIRECCION].filter(Boolean).join(' · ');
+  if ($('#lgFoot')) $('#lgFoot').textContent = `${S.cfg.nombre || 'STAR DENTAL'} · Portal v${S.cfg.version || '1.0'}`;
   $('#lgEye').onclick = () => { const i = $('#lgPass'); i.type = i.type === 'password' ? 'text' : 'password'; };
   $('#btnMenu').onclick = () => { $('#sb').classList.toggle('open'); $('#sbBack').classList.toggle('open'); };
   $('#sbBack').onclick = () => { $('#sb').classList.remove('open'); $('#sbBack').classList.remove('open'); };
@@ -269,7 +269,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   };
 
   const msgs = ['Preparando tu consultorioâ€¦', 'Verificando sesiÃ³nâ€¦', 'Cargando interfazâ€¦'];
-  let mi = 0; const iv = setInterval(() => { mi = (mi + 1) % msgs.length; $('#ldMsg').textContent = msgs[mi]; }, 900);
+  let mi = 0; const iv = setInterval(() => { mi = (mi + 1) % msgs.length; if ($('#ldMsg')) $('#ldMsg').textContent = msgs[mi]; }, 900);
 
   try {
     if (S.token) {
