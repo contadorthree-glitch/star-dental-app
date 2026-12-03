@@ -1,0 +1,18 @@
+{
+  "name": "STAR DENTAL · Portal",
+  "short_name": "STAR DENTAL",
+  "description": "Sistema de gestión para consultorio dental",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#292B35",
+  "theme_color": "#292B35",
+  "icons": [
+    {
+      "src": "./Logo.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

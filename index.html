@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#292B35">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>STAR DENTAL · App</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./Logo.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+    :root{--navy:#292B35;--cobre:#B58B73;--arena:#E8DCD2;--hueso:#F5F2EF;--blanco:#FFFFFF;--salvia:#84918D}
+    html,body{margin:0;height:100%;background:var(--navy)}
+    #loader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      background:radial-gradient(900px 520px at 50% 42%,#363947 0%,#292B35 55%,#1d1e26 100%);color:#fff;
+      font-family:Roboto,Arial,sans-serif;transition:opacity .75s ease,visibility .75s,transform .75s ease;overflow:hidden}
+    #loader.out{opacity:0;visibility:hidden;transform:scale(1.06)}
+    .ld-stage{position:relative;width:240px;height:240px;display:grid;place-items:center}
+    .ld-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 50%,rgba(181,139,115,.12) 58%,#B58B73 86%,#E8DCD2 100%);
+      -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));animation:ldSpin 1.5s linear infinite}
+    .ld-img{position:relative;width:165px;height:auto;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 50%,transparent 71%);mask-image:radial-gradient(circle at 50% 50%,#000 50%,transparent 71%)}
+    .ld-brand{margin-top:20px;font-size:26px;letter-spacing:6px;font-weight:300;color:#fff}
+    .ld-brand b{font-weight:700}
+    .ld-bar{margin-top:20px;width:200px;height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
+    .ld-bar i{display:block;width:40%;height:100%;background:linear-gradient(90deg,#B58B73,#E8DCD2);animation:ldBar 1.3s ease-in-out infinite}
+    @keyframes ldSpin{to{transform:rotate(360deg)}}
+    @keyframes ldBar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+  </style>
+</head>
+<body>
+  <div id="loader"><div class="ld-stage"><div class="ld-ring"></div><img class="ld-img" id="imgCarga" src="./Carga.jpeg" alt=""></div>
+    <div class="ld-brand"><b>STAR</b>DENTAL</div><div class="ld-bar"><i></i></div></div>
+
+  <section id="login" class="login hidden">
+    <div class="lg-card">
+      <div class="lg-side">
+        <div class="logo-fx lg-logo-wrap"><img id="imgLogo" class="lg-logo" src="./Logo.jpeg" alt="STAR DENTAL"></div>
+        <h2>Tu consultorio,<br>en tu celular.</h2>
+        <small id="lgInfo"></small>
+      </div>
+      <form class="lg-form" id="lgForm" autocomplete="on">
+        <div class="lg-head"><span class="lg-kicker">APP MÓVIL</span><h1>Bienvenido</h1><p>Inicia sesión para continuar</p></div>
+        <label class="fld"><span>Usuario</span><div class="inp-ic"><span class="ms">person</span><input id="lgUser" autocomplete="username" autocapitalize="off" required></div></label>
+        <label class="fld"><span>Contraseña</span><div class="inp-ic"><span class="ms">lock</span><input id="lgPass" type="password" autocomplete="current-password" required>
+          <button type="button" class="ic-btn sm" id="lgEye" tabindex="-1"><span class="ms">visibility</span></button></div></label>
+        <div class="lg-err" id="lgErr"></div>
+        <button class="btn btn-primary btn-block btn-lg" id="lgBtn" type="submit">INICIAR SESIÓN</button>
+        <button class="btn btn-soft btn-block hidden" id="btnInstall" type="button" style="margin-top:10px"><span class="ms">install_mobile</span>Instalar App en el celular</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="app" class="app hidden">
+    <aside class="sb" id="sb">
+      <div class="sb-brand"><div class="logo-fx sb-logo-wrap"><img id="sbLogo" class="sb-logo" src="./Logo.jpeg" alt="STAR DENTAL"></div></div>
+      <nav class="sb-nav" id="sbNav"></nav>
+      <div class="sb-user"><div class="av" id="sbAv">A</div><div class="sb-uinfo"><b id="sbName"></b><small id="sbRole"></small></div>
+        <button class="ic-btn light" id="btnLogout" title="Cerrar sesión"><span class="ms">logout</span></button></div>
+    </aside>
+    <div class="sb-backdrop" id="sbBack"></div>
+    <main class="main">
+      <header class="top">
+        <button class="ic-btn" id="btnMenu"><span class="ms">menu</span></button>
+        <div class="top-title"><h1 id="vTitle">Dashboard</h1><p id="vSub">STAR DENTAL</p></div>
+        <form class="top-search" id="topSearch"><span class="ms">search</span><input id="gSearch" placeholder="Buscar…" autocomplete="off"></form>
+        <button class="ic-btn" id="btnPwd" title="Cambiar contraseña"><span class="ms">key</span></button>
+      </header>
+      <section class="view" id="view"></section>
+    </main>
+    <nav class="mob-bar" id="mobBar"></nav>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toasts"></div>
+  <div id="busy" class="busy"><div class="busy-in"><img src="./Carga.jpeg" alt=""><span>Procesando…</span></div></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
