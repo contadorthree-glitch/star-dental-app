@@ -180,12 +180,12 @@ function entrarApp(p) {
   S.perms = p.permisos;
   S.cfg = p.cfg || S.cfg;
   sessionStorage.setItem('sd_tok', p.token);
-  $('#sbLogo').src = $('#imgLogo').src;
-  $('#busyImg').src = $('#imgCarga').src;
+  if ($('#sbLogo') && $('#imgLogo')) $('#sbLogo').src = $('#imgLogo').src;
+  if ($('#busyImg') && $('#imgCarga')) $('#busyImg').src = $('#imgCarga').src;
   $('#sbName').textContent = S.user.nombre;
   $('#sbRole').textContent = S.user.rol;
   $('#sbAv').textContent = (S.user.nombre || 'U').charAt(0).toUpperCase();
-  $('#topDate').textContent = new Date().toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  if ($('#topDate')) $('#topDate').textContent = new Date().toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   $('#login').classList.add('hidden');
   $('#app').classList.remove('hidden');
   if (p.cambiar) { modalCambioPwd(true); return; }
