@@ -61,11 +61,7 @@ async function rpc(fn, ...args) {
   if (err.code === 'SESION') { cerrarLocal(); toast(err.message, 'err'); }
   else if (err.code === 'CAMBIO') { modalCambioPwd(true); }
   throw err;
-})
-        .withFailureHandler((e) => reject(new Error(e && e.message ? e.message : 'Error de comunicaciÃ³n')))
-[fn](...args);
-    });
-  }
+}
 
 /* ---------- Modal ---------- */
 function abrirModal(titulo, html, botones = '', lg = false) {
