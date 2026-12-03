@@ -148,7 +148,7 @@
   .sb-logo { width: 100%; max-width: 185px; border-radius: 12px; display: block; margin: 0 auto; }
   .sb-mini { display: none; }
 
-  /* ===== Logo: tornasol azul â†” verde / colores fijos ===== */
+  /* ===== Logo: tornasol azul ↔ verde / colores fijos ===== */
   .logo-fx {
     position: relative; display: block; overflow: hidden; cursor: pointer;
     border-radius: 12px; margin: 0 auto; line-height: 0;
@@ -427,7 +427,7 @@
     .btn { min-height: 40px; }
   }
 
-  /* ===== Barra inferior estilo App MÃ³vil ===== */
+  /* ===== Barra inferior estilo App Móvil ===== */
   .mob-bar { display: none; }
   @media (max-width: 900px) {
     .mob-bar {
@@ -447,3 +447,26 @@
     .mob-it.act { color: var(--cobre); font-weight: 700; }
     #toasts { bottom: 74px; right: 12px; left: 12px; max-width: none; }
   }
+
+/* ===== Ajustes finos para pantallas móviles (alineación y tipografía adaptable) ===== */
+@media (max-width: 900px) {
+  .top { flex-wrap: wrap; gap: 8px; }
+  .top-title h1 { font-size: clamp(16px, 4.5vw, 19px); }
+  .top-title p { font-size: 11px; }
+  .top-search { order: 4; width: 100%; flex: 1 1 100%; }
+  .toolbar { flex-direction: column; align-items: stretch; }
+  .tb-left, .tb-right { width: 100%; justify-content: space-between; }
+  .search-box { width: 100%; min-width: 0; }
+  .card { padding: 14px; }
+  .card-hd { flex-wrap: wrap; }
+  .card-hd h3 { font-size: 14px; }
+  .kpi { padding: 13px 14px; gap: 11px; }
+  .kpi-val { font-size: clamp(18px, 5vw, 22px); }
+  .kpi-lbl { font-size: 11px; }
+  table.tbl { font-size: 12px; }
+  table.tbl th, table.tbl td { padding: 8px 9px; }
+  .lg-form { padding: 28px 22px; }
+  .lg-head h1 { font-size: clamp(22px, 6vw, 28px); }
+  .modal-bd { padding: 15px; }
+  .modal-bd .grid.g-2 { grid-template-columns: 1fr; }
+}

@@ -86,7 +86,7 @@ function badge(v) {
   const map = {
     Activo: 'ok', Activa: 'ok', Pagado: 'ok', Aceptada: 'ok', Atendida: 'ok', Confirmada: 'ok',
     Borrador: 'navy', Programada: 'navy', Enviada: 'cobre', Parcial: 'warn', Pendiente: 'warn',
-    Bloqueado: 'err', Inactivo: 'err', Inactiva: 'err', Cancelada: 'err', Cancelado: 'err', Rechazada: 'err', Vencida: 'err', 'No asistiÃ³': 'err'
+    Bloqueado: 'err', Inactivo: 'err', Inactiva: 'err', Cancelada: 'err', Cancelado: 'err', Rechazada: 'err', Vencida: 'err', 'No asistió': 'err'
   };
   return `<span class="bdg ${map[s] || ''}">${esc(s)}</span>`;
 }
@@ -118,18 +118,18 @@ function leerArchivo(file) {
   });
 }
 
-/* ---------- NavegaciÃ³n y menÃº ---------- */
+/* ---------- Navegación y menú ---------- */
 const MENU = [
   { id: 'dashboard', lbl: 'Dashboard', ic: 'dashboard', sec: 'Principal' },
-  { id: 'expediente', lbl: 'Expediente clÃ­nico', ic: 'folder_shared', mod: 'Expediente', sec: 'OperaciÃ³n' },
-  { id: 'agenda', lbl: 'Agenda', ic: 'calendar_month', mod: 'Agenda', sec: 'OperaciÃ³n' },
-  { id: 'cotizaciones', lbl: 'Cotizaciones', ic: 'request_quote', mod: 'Cotizaciones', sec: 'OperaciÃ³n' },
-  { id: 'consulta', lbl: 'Consulta', ic: 'medical_services', mod: 'Consulta', sec: 'OperaciÃ³n' },
-  { id: 'precios', lbl: 'Precios', ic: 'sell', mod: 'Precios', sec: 'CatÃ¡logos' },
-  { id: 'promociones', lbl: 'Promociones', ic: 'local_offer', mod: 'Promociones', sec: 'CatÃ¡logos' },
+  { id: 'expediente', lbl: 'Expediente clínico', ic: 'folder_shared', mod: 'Expediente', sec: 'Operación' },
+  { id: 'agenda', lbl: 'Agenda', ic: 'calendar_month', mod: 'Agenda', sec: 'Operación' },
+  { id: 'cotizaciones', lbl: 'Cotizaciones', ic: 'request_quote', mod: 'Cotizaciones', sec: 'Operación' },
+  { id: 'consulta', lbl: 'Consulta', ic: 'medical_services', mod: 'Consulta', sec: 'Operación' },
+  { id: 'precios', lbl: 'Precios', ic: 'sell', mod: 'Precios', sec: 'Catálogos' },
+  { id: 'promociones', lbl: 'Promociones', ic: 'local_offer', mod: 'Promociones', sec: 'Catálogos' },
   { id: 'gastos', lbl: 'Gastos', ic: 'receipt_long', mod: 'Gastos', sec: 'Finanzas' },
   { id: 'costos', lbl: 'Costos (material)', ic: 'inventory_2', mod: 'Costos', sec: 'Finanzas' },
-  { id: 'admin', lbl: 'AdministraciÃ³n', ic: 'admin_panel_settings', admin: true, sec: 'Sistema' }
+  { id: 'admin', lbl: 'Administración', ic: 'admin_panel_settings', admin: true, sec: 'Sistema' }
 ];
 
 function renderMenu() {
@@ -145,14 +145,14 @@ function renderMenu() {
     b.onclick = () => { irA(b.dataset.v); $('#sb').classList.remove('open'); $('#sbBack').classList.remove('open'); };
   });
 
-  // Barra inferior mÃ³vil (mÃ¡x 4 accesos directos + botÃ³n MÃ¡s)
+  // Barra inferior móvil (máx 4 accesos directos + botón Más)
   const mobBar = $('#mobBar');
   if (mobBar) {
     const favoritos = ['dashboard', 'agenda', 'cotizaciones', 'consulta'];
     const items = MENU.filter((m) => favoritos.includes(m.id) && (!m.mod || puede(m.mod, 1)));
     mobBar.innerHTML = items.map((m) =>
       `<button class="mob-it ${S.vista === m.id ? 'act' : ''}" data-v="${m.id}"><span class="ms">${m.ic}</span><span>${m.lbl.split(' ')[0]}</span></button>`
-    ).join('') + `<button class="mob-it" id="mobMas"><span class="ms">apps</span><span>MÃ¡s</span></button>`;
+    ).join('') + `<button class="mob-it" id="mobMas"><span class="ms">apps</span><span>Más</span></button>`;
     $$('.mob-it[data-v]', mobBar).forEach((b) => { b.onclick = () => irA(b.dataset.v); });
     $('#mobMas').onclick = () => { $('#sb').classList.toggle('open'); $('#sbBack').classList.toggle('open'); };
   }
@@ -167,13 +167,13 @@ function irA(vista, param) {
   S.vista = vista;
   limpiarCharts();
   renderMenu();
-  const m = MENU.find((x) => x.id === vista) || { lbl: 'BÃºsqueda global' };
+  const m = MENU.find((x) => x.id === vista) || { lbl: 'Búsqueda global' };
   $('#vTitle').textContent = m.lbl;
   $('#vSub').textContent = S.cfg.NOMBRE_CONSULTORIO || 'STAR DENTAL';
   if (window.VISTAS && window.VISTAS[vista]) window.VISTAS[vista](param);
 }
 
-/* ---------- SesiÃ³n y Login ---------- */
+/* ---------- Sesión y Login ---------- */
 function entrarApp(p) {
   S.token = p.token;
   S.user = p.usuario;
@@ -201,24 +201,24 @@ function cerrarLocal() {
 }
 
 function modalCambioPwd(obligatorio = false) {
-  abrirModal(obligatorio ? 'Cambio de contraseÃ±a obligatorio' : 'Cambiar contraseÃ±a', `
+  abrirModal(obligatorio ? 'Cambio de contraseña obligatorio' : 'Cambiar contraseña', `
       <form id="fPwd">
-        <p style="margin-top:0;font-size:13px;color:var(--salvia)">MÃ­nimo 8 caracteres, incluyendo letras y nÃºmeros.</p>
-        <label class="fld"><span>ContraseÃ±a actual</span><input id="pAct" type="password" required></label>
-        <label class="fld"><span>Nueva contraseÃ±a</span><input id="pNew" type="password" required></label>
-        <label class="fld"><span>Confirmar nueva contraseÃ±a</span><input id="pNew2" type="password" required></label>
+        <p style="margin-top:0;font-size:13px;color:var(--salvia)">Mínimo 8 caracteres, incluyendo letras y números.</p>
+        <label class="fld"><span>Contraseña actual</span><input id="pAct" type="password" required></label>
+        <label class="fld"><span>Nueva contraseña</span><input id="pNew" type="password" required></label>
+        <label class="fld"><span>Confirmar nueva contraseña</span><input id="pNew2" type="password" required></label>
         <div class="lg-err" id="pErr"></div>
-        <button class="btn btn-primary btn-block" type="submit">Guardar contraseÃ±a</button>
+        <button class="btn btn-primary btn-block" type="submit">Guardar contraseña</button>
       </form>
     `);
   if (obligatorio) $('#mClose').style.display = 'none';
   $('#fPwd').onsubmit = async (e) => {
     e.preventDefault();
-    if ($('#pNew').value !== $('#pNew2').value) { $('#pErr').textContent = 'Las contraseÃ±as no coinciden.'; return; }
+    if ($('#pNew').value !== $('#pNew2').value) { $('#pErr').textContent = 'Las contraseñas no coinciden.'; return; }
     busy(true);
     try {
       const res = await rpc('apiCambiarContrasena', S.token, $('#pAct').value, $('#pNew').value);
-      cerrarModal(); toast('ContraseÃ±a actualizada');
+      cerrarModal(); toast('Contraseña actualizada');
       entrarApp(res);
     } catch (err) { $('#pErr').textContent = err.message; } finally { busy(false); }
   };
@@ -230,7 +230,7 @@ const LOGO_TXT = { tornasol: 'Logo: tornasol', azul: 'Logo: azul', verde: 'Logo:
 function aplicarModoLogo(modo) {
   if (LOGO_MODOS.indexOf(modo) < 0) modo = 'tornasol';
   $$('.logo-fx').forEach((el) => { el.dataset.modo = modo; });
-  const t = $('#logoModo'); if (t) t.textContent = LOGO_TXT[modo] + ' Â· clic para cambiar';
+  const t = $('#logoModo'); if (t) t.textContent = LOGO_TXT[modo] + ' · clic para cambiar';
   try { localStorage.setItem('sd_logo', modo); } catch (e) { }
 }
 function siguienteModoLogo() {
@@ -244,8 +244,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   try { modoGuardado = localStorage.getItem('sd_logo') || 'tornasol'; } catch (e) { }
   aplicarModoLogo(modoGuardado);
   $$('.logo-fx').forEach((el) => { el.onclick = siguienteModoLogo; });
-  if ($('#lgInfo')) $('#lgInfo').textContent = [S.cfg.TELEFONO, S.cfg.DIRECCION].filter(Boolean).join(' · ');
-  if ($('#lgFoot')) $('#lgFoot').textContent = `${S.cfg.nombre || 'STAR DENTAL'} · Portal v${S.cfg.version || '1.0'}`;
+  if ($('#lgInfo')) $('#lgInfo').textContent = [S.cfg.TELEFONO, S.cfg.DIRECCION].filter(Boolean).join(' � ');
+  if ($('#lgFoot')) $('#lgFoot').textContent = `${S.cfg.nombre || 'STAR DENTAL'} � Portal v${S.cfg.version || '1.0'}`;
   $('#lgEye').onclick = () => { const i = $('#lgPass'); i.type = i.type === 'password' ? 'text' : 'password'; };
   $('#btnMenu').onclick = () => { $('#sb').classList.toggle('open'); $('#sbBack').classList.toggle('open'); };
   $('#sbBack').onclick = () => { $('#sb').classList.remove('open'); $('#sbBack').classList.remove('open'); };
@@ -264,7 +264,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     finally { $('#lgBtn').disabled = false; busy(false); }
   };
 
-  const msgs = ['Preparando tu consultorioâ€¦', 'Verificando sesiÃ³nâ€¦', 'Cargando interfazâ€¦'];
+  const msgs = ['Preparando tu consultorio…', 'Verificando sesión…', 'Cargando interfaz…'];
   let mi = 0; const iv = setInterval(() => { mi = (mi + 1) % msgs.length; if ($('#ldMsg')) $('#ldMsg').textContent = msgs[mi]; }, 900);
 
   try {
@@ -299,7 +299,7 @@ function tabla(cols, rows, vacio = 'Sin registros para mostrar.') {
 
 /* ==================== DASHBOARD ==================== */
 VISTAS.dashboard = async () => {
-  $('#view').innerHTML = '<div class="empty"><span class="ms">hourglass_top</span>Cargando dashboardâ€¦</div>';
+  $('#view').innerHTML = '<div class="empty"><span class="ms">hourglass_top</span>Cargando dashboard…</div>';
   try {
     const d = await rpc('apiDashboard', S.token);
     const kpis = [];
@@ -316,17 +316,17 @@ VISTAS.dashboard = async () => {
           ${puede('Agenda') ? `<div class="card"><div class="card-hd"><h3><span class="ms">date_range</span>Citas de la semana</h3></div><div class="chart-box"><canvas id="chCit"></canvas></div></div>` : ''}
         </div>
         <div class="grid g-2">
-          ${puede('Agenda') ? `<div class="card"><div class="card-hd"><h3><span class="ms">schedule</span>PrÃ³ximas citas</h3><button class="btn btn-sm btn-soft" onclick="irA('agenda')">Ver agenda</button></div>${tabla([
-      { t: 'Fecha', k: 'Fecha' }, { t: 'Hora', html: (r) => `${esc(r.Hora_Inicio)}â€“${esc(r.Hora_Fin)}` },
+          ${puede('Agenda') ? `<div class="card"><div class="card-hd"><h3><span class="ms">schedule</span>Próximas citas</h3><button class="btn btn-sm btn-soft" onclick="irA('agenda')">Ver agenda</button></div>${tabla([
+      { t: 'Fecha', k: 'Fecha' }, { t: 'Hora', html: (r) => `${esc(r.Hora_Inicio)}–${esc(r.Hora_Fin)}` },
       { t: 'Paciente', k: 'Paciente' }, { t: 'Estatus', html: (r) => badge(r.Estatus) }
-    ], d.proximas || [], 'Sin citas prÃ³ximas.')}</div>` : ''}
+    ], d.proximas || [], 'Sin citas próximas.')}</div>` : ''}
           ${puede('Cotizaciones') ? `<div class="card"><div class="card-hd"><h3><span class="ms">request_quote</span>Cotizaciones recientes</h3><button class="btn btn-sm btn-soft" onclick="irA('cotizaciones')">Ir a cotizador</button></div>${tabla([
       { t: 'Folio', k: 'Folio' }, { t: 'Paciente', k: 'Paciente' },
       { t: 'Total', cls: 'num', html: (r) => money(r.Total) }, { t: 'Estatus', html: (r) => badge(r.Estatus) }
     ], d.cotRecientes || [], 'Sin cotizaciones.')}</div>` : ''}
         </div>
         ${(d.alertasMateriales && d.alertasMateriales.length) ? `<div class="card" style="margin-top:16px"><div class="card-hd"><h3><span class="ms">warning</span>Materiales con costo desactualizado</h3></div>${tabla([
-      { t: 'ID', k: 'ID_Material' }, { t: 'Material', k: 'Descripcion' }, { t: 'Ãšltimo costo', cls: 'num', html: (r) => money(r.Costo_Unitario) }, { t: 'Fecha', k: 'Fecha_Ultimo_Costo' }
+      { t: 'ID', k: 'ID_Material' }, { t: 'Material', k: 'Descripcion' }, { t: 'Último costo', cls: 'num', html: (r) => money(r.Costo_Unitario) }, { t: 'Fecha', k: 'Fecha_Ultimo_Costo' }
     ], d.alertasMateriales)}</div>` : ''}
       `;
 
@@ -349,7 +349,7 @@ VISTAS.expediente = async () => {
     const f = rows.filter((r) => `${r.ID_Paciente} ${r.Nombre} ${r.Apellidos} ${r.Telefono}`.toLowerCase().includes(q.toLowerCase()));
     $('#expTbl').innerHTML = tabla([
       { t: 'ID', k: 'ID_Paciente' }, { t: 'Paciente', html: (r) => `<b>${esc(r.Nombre)} ${esc(r.Apellidos)}</b>` },
-      { t: 'TelÃ©fono', k: 'Telefono' }, { t: 'Correo', k: 'Correo' }, { t: 'Estatus', html: (r) => badge(r.Estatus) },
+      { t: 'Teléfono', k: 'Telefono' }, { t: 'Correo', k: 'Correo' }, { t: 'Estatus', html: (r) => badge(r.Estatus) },
       {
         t: '', cls: 'acts', html: (r) => `<button class="btn btn-sm btn-soft" onclick="verFicha('${r.ID_Paciente}')">Ficha</button>` +
           (puede('Expediente', 2) ? `<button class="btn btn-sm btn-ghost" onclick="modalPaciente('${r.ID_Paciente}')">Editar</button>` : '')
@@ -358,7 +358,7 @@ VISTAS.expediente = async () => {
   };
   $('#view').innerHTML = `
       <div class="toolbar">
-        <div class="tb-left"><div class="search-box"><span class="ms">search</span><input id="qPac" placeholder="Buscar pacienteâ€¦"></div></div>
+        <div class="tb-left"><div class="search-box"><span class="ms">search</span><input id="qPac" placeholder="Buscar paciente…"></div></div>
         <div class="tb-right">
           ${puede('Expediente', 3) ? `<button class="btn btn-ghost" id="btnExpPac"><span class="ms">download</span>Exportar</button>` : ''}
           ${puede('Expediente', 2) ? `<button class="btn btn-primary" onclick="modalPaciente()"><span class="ms">person_add</span>Nuevo paciente</button>` : ''}
@@ -378,12 +378,12 @@ window.modalPaciente = (id) => {
         <label class="fld"><span>Nombre *</span><input name="Nombre" value="${esc(p.Nombre)}" required></label>
         <label class="fld"><span>Apellidos *</span><input name="Apellidos" value="${esc(p.Apellidos)}" required></label>
         <label class="fld"><span>Fecha nacimiento</span><input type="date" name="Fecha_Nacimiento" value="${esc(p.Fecha_Nacimiento)}"></label>
-        <label class="fld"><span>Sexo</span><select name="Sexo"><option value="">â€”</option><option ${p.Sexo === 'Femenino' ? 'selected' : ''}>Femenino</option><option ${p.Sexo === 'Masculino' ? 'selected' : ''}>Masculino</option></select></label>
-        <label class="fld"><span>TelÃ©fono</span><input name="Telefono" value="${esc(p.Telefono)}"></label>
+        <label class="fld"><span>Sexo</span><select name="Sexo"><option value="">—</option><option ${p.Sexo === 'Femenino' ? 'selected' : ''}>Femenino</option><option ${p.Sexo === 'Masculino' ? 'selected' : ''}>Masculino</option></select></label>
+        <label class="fld"><span>Teléfono</span><input name="Telefono" value="${esc(p.Telefono)}"></label>
         <label class="fld"><span>Correo</span><input type="email" name="Correo" value="${esc(p.Correo)}"></label>
         <label class="fld" style="grid-column:1/-1"><span>Domicilio</span><input name="Domicilio" value="${esc(p.Domicilio)}"></label>
         <label class="fld" style="grid-column:1/-1"><span>Contacto emergencia</span><input name="Contacto_Emergencia" value="${esc(p.Contacto_Emergencia)}"></label>
-        <label class="fld" style="grid-column:1/-1"><span>Antecedentes mÃ©dicos</span><textarea name="Antecedentes_Medicos" rows="3">${esc(p.Antecedentes_Medicos)}</textarea></label>
+        <label class="fld" style="grid-column:1/-1"><span>Antecedentes médicos</span><textarea name="Antecedentes_Medicos" rows="3">${esc(p.Antecedentes_Medicos)}</textarea></label>
         <div style="grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px"><button class="btn btn-primary" type="submit">Guardar</button></div>
       </form>`, '', true);
   $('#fPac').onsubmit = async (e) => {
@@ -404,16 +404,16 @@ window.verFicha = async (id) => {
     const p = f.paciente;
     let html = `<div class="card" style="background:var(--hueso);margin-bottom:14px">
         <b style="font-size:16px">${esc(p.Nombre)} ${esc(p.Apellidos)}</b> (${esc(p.ID_Paciente)})<br>
-        <small>Tel: ${esc(p.Telefono || 'â€”')} Â· Correo: ${esc(p.Correo || 'â€”')} ${f.saldo ? `Â· <b style="color:var(--err)">Saldo: ${money(f.saldo)}</b>` : ''}</small>
+        <small>Tel: ${esc(p.Telefono || '—')} · Correo: ${esc(p.Correo || '—')} ${f.saldo ? `· <b style="color:var(--err)">Saldo: ${money(f.saldo)}</b>` : ''}</small>
         ${p.Antecedentes_Medicos ? `<p style="margin:8px 0 0;font-size:12.5px"><b>Antecedentes:</b> ${esc(p.Antecedentes_Medicos)}</p>` : ''}
       </div>`;
     if (f.clinico) {
-      html += `<div class="card-hd"><h3>Historial clÃ­nico</h3>${puede('Expediente', 2) ? `<button class="btn btn-sm btn-primary" onclick="modalAtencion('${id}')">+ AtenciÃ³n</button>` : ''}</div>` +
-        tabla([{ t: 'Fecha', k: 'Fecha' }, { t: 'Motivo', k: 'Motivo_Consulta' }, { t: 'DiagnÃ³stico', k: 'Diagnostico' }, { t: 'Tratamiento', k: 'Tratamiento_Realizado' }], f.historial || [], 'Sin atenciones registradas.');
+      html += `<div class="card-hd"><h3>Historial clínico</h3>${puede('Expediente', 2) ? `<button class="btn btn-sm btn-primary" onclick="modalAtencion('${id}')">+ Atención</button>` : ''}</div>` +
+        tabla([{ t: 'Fecha', k: 'Fecha' }, { t: 'Motivo', k: 'Motivo_Consulta' }, { t: 'Diagnóstico', k: 'Diagnostico' }, { t: 'Tratamiento', k: 'Tratamiento_Realizado' }], f.historial || [], 'Sin atenciones registradas.');
       html += `<div class="card-hd" style="margin-top:16px"><h3>Adjuntos</h3>${puede('Expediente', 2) ? `<input type="file" id="upAdj" style="font-size:12px">` : ''}</div>` +
         tabla([{ t: 'Fecha', k: 'Fecha' }, { t: 'Nombre', k: 'Nombre' }, { t: '', cls: 'acts', html: (a) => `<button class="btn btn-sm btn-soft" onclick="verAdj('${a.ID_Adjunto}')">Descargar</button>` }], f.adjuntos || [], 'Sin adjuntos.');
     }
-    abrirModal(`Ficha Â· ${p.Nombre} ${p.Apellidos}`, html, '', true);
+    abrirModal(`Ficha · ${p.Nombre} ${p.Apellidos}`, html, '', true);
     if ($('#upAdj')) $('#upAdj').onchange = async (e) => {
       const file = e.target.files[0]; if (!file) return;
       busy(true);
@@ -434,15 +434,15 @@ window.verAdj = async (id) => {
 };
 
 window.modalAtencion = (idPac) => {
-  abrirModal('Registrar atenciÃ³n', `
+  abrirModal('Registrar atención', `
       <form id="fAtn">
         <label class="fld"><span>Fecha *</span><input type="date" name="Fecha" value="${hoy()}" required></label>
         <label class="fld"><span>Motivo de consulta *</span><input name="Motivo_Consulta" required></label>
-        <label class="fld"><span>DiagnÃ³stico</span><input name="Diagnostico"></label>
+        <label class="fld"><span>Diagnóstico</span><input name="Diagnostico"></label>
         <label class="fld"><span>Tratamiento realizado</span><textarea name="Tratamiento_Realizado" rows="2"></textarea></label>
         <label class="fld"><span>Pieza dental</span><input name="Pieza_Dental"></label>
         <label class="fld"><span>Indicaciones</span><textarea name="Indicaciones" rows="2"></textarea></label>
-        <button class="btn btn-primary btn-block" type="submit">Guardar atenciÃ³n</button>
+        <button class="btn btn-primary btn-block" type="submit">Guardar atención</button>
       </form>`);
   $('#fAtn').onsubmit = async (e) => {
     e.preventDefault(); busy(true);
@@ -450,7 +450,7 @@ window.modalAtencion = (idPac) => {
       const d = Object.fromEntries(new FormData(e.target));
       d.ID_Paciente = idPac;
       await rpc('apiGuardar', S.token, 'Historial_Clinico', d);
-      toast('AtenciÃ³n registrada'); verFicha(idPac);
+      toast('Atención registrada'); verFicha(idPac);
     } catch (err) { toast(err.message, 'err'); } finally { busy(false); }
   };
 };
@@ -468,7 +468,7 @@ VISTAS.agenda = async () => {
     const f = $('#agFecha').value;
     const list = citas.filter((c) => !f || c.Fecha === f).sort((a, b) => (a.Fecha + a.Hora_Inicio).localeCompare(b.Fecha + b.Hora_Inicio));
     $('#agTbl').innerHTML = tabla([
-      { t: 'Fecha', k: 'Fecha' }, { t: 'Horario', html: (r) => `${esc(r.Hora_Inicio)}â€“${esc(r.Hora_Fin)}` },
+      { t: 'Fecha', k: 'Fecha' }, { t: 'Horario', html: (r) => `${esc(r.Hora_Inicio)}–${esc(r.Hora_Fin)}` },
       { t: 'Paciente', k: 'Paciente' }, { t: 'Servicio', k: 'Servicio' }, { t: 'Profesional', k: 'Profesional' },
       { t: 'Estatus', html: (r) => badge(r.Estatus) },
       { t: '', cls: 'acts', html: (r) => puede('Agenda', 2) && r.Estatus !== 'Cancelada' ? `<button class="btn btn-sm btn-danger" onclick="cancelarCita('${r.ID_Cita}')">Cancelar</button>` : '' }
@@ -493,7 +493,7 @@ window.modalCita = () => {
         <label class="fld"><span>Hora inicio *</span><input type="time" name="Hora_Inicio" value="09:00" required></label>
         <label class="fld"><span>Hora fin *</span><input type="time" name="Hora_Fin" value="09:30" required></label>
         <label class="fld" style="grid-column:1/-1"><span>Paciente *</span><select name="ID_Paciente" required>${pacs.map((p) => `<option value="${p.ID_Paciente}">${esc(p.Nombre)} ${esc(p.Apellidos)}</option>`).join('')}</select></label>
-        <label class="fld" style="grid-column:1/-1"><span>Servicio</span><select name="ID_Servicio"><option value="">â€”</option>${srvs.map((s) => `<option value="${s.ID_Servicio}">${esc(s.Descripcion)}</option>`).join('')}</select></label>
+        <label class="fld" style="grid-column:1/-1"><span>Servicio</span><select name="ID_Servicio"><option value="">—</option>${srvs.map((s) => `<option value="${s.ID_Servicio}">${esc(s.Descripcion)}</option>`).join('')}</select></label>
         <label class="fld" style="grid-column:1/-1"><span>Notas</span><input name="Notas"></label>
         <div style="grid-column:1/-1"><button class="btn btn-primary btn-block" type="submit">Agendar cita</button></div>
       </form>`);
@@ -507,7 +507,7 @@ window.modalCita = () => {
 };
 
 window.cancelarCita = async (id) => {
-  const m = prompt('Motivo de cancelaciÃ³n:');
+  const m = prompt('Motivo de cancelación:');
   if (m === null) return;
   busy(true);
   try { await rpc('apiDesactivar', S.token, 'Citas', id, m); toast('Cita cancelada'); VISTAS.agenda(); }
@@ -520,7 +520,7 @@ VISTAS.cotizaciones = async () => {
   $('#view').innerHTML = `
       <div class="toolbar">
         <div class="tb-left"><h3 style="margin:0">Cotizaciones emitidas</h3></div>
-        <div class="tb-right">${puede('Cotizaciones', 2) ? `<button class="btn btn-primary" onclick="modalCotizacion()"><span class="ms">add</span>Nueva cotizaciÃ³n</button>` : ''}</div>
+        <div class="tb-right">${puede('Cotizaciones', 2) ? `<button class="btn btn-primary" onclick="modalCotizacion()"><span class="ms">add</span>Nueva cotización</button>` : ''}</div>
       </div>
       <div class="card">${tabla([
     { t: 'Folio', k: 'Folio' }, { t: 'Fecha', k: 'Fecha' }, { t: 'Paciente', k: 'Paciente' },
@@ -535,17 +535,17 @@ VISTAS.cotizaciones = async () => {
 };
 
 const ESTATUS_COT = [
-  { v: 'Borrador', ic: 'edit_note', d: 'En preparaciÃ³n, aÃºn no se entrega al paciente.' },
-  { v: 'Enviada', ic: 'send', d: 'Ya se entregÃ³ o enviÃ³ al paciente; esperando respuesta.' },
-  { v: 'Aceptada', ic: 'task_alt', d: 'El paciente aprobÃ³ el tratamiento. Ya no se puede editar.' },
-  { v: 'Rechazada', ic: 'cancel', d: 'El paciente no aceptÃ³ la cotizaciÃ³n.' }
+  { v: 'Borrador', ic: 'edit_note', d: 'En preparación, aún no se entrega al paciente.' },
+  { v: 'Enviada', ic: 'send', d: 'Ya se entregó o envió al paciente; esperando respuesta.' },
+  { v: 'Aceptada', ic: 'task_alt', d: 'El paciente aprobó el tratamiento. Ya no se puede editar.' },
+  { v: 'Rechazada', ic: 'cancel', d: 'El paciente no aceptó la cotización.' }
 ];
 
 window.modalEstatusCot = (folio, actual) => {
   const vencida = actual === 'Vencida';
-  abrirModal(`Estatus Â· ${folio}`, `
+  abrirModal(`Estatus · ${folio}`, `
       <p style="margin-top:0;font-size:13px;color:var(--salvia)">Estatus actual: ${badge(actual)}</p>
-      ${vencida ? `<p style="font-size:12.5px;color:var(--err)">Esta cotizaciÃ³n superÃ³ su vigencia. Puedes marcarla como Rechazada o regresarla a Enviada/Borrador, pero no Aceptarla; para eso genera una nueva.</p>` : ''}
+      ${vencida ? `<p style="font-size:12.5px;color:var(--err)">Esta cotización superó su vigencia. Puedes marcarla como Rechazada o regresarla a Enviada/Borrador, pero no Aceptarla; para eso genera una nueva.</p>` : ''}
       <div class="est-list">
         ${ESTATUS_COT.map((e) => `
           <button class="est-opt ${e.v === actual ? 'act' : ''}" ${e.v === actual || (vencida && e.v === 'Aceptada') ? 'disabled' : ''} onclick="cambiarEstatusCot('${folio}','${e.v}')">
@@ -553,15 +553,15 @@ window.modalEstatusCot = (folio, actual) => {
             <span><b>${e.v}</b><small>${e.d}</small></span>
           </button>`).join('')}
       </div>
-      <p style="font-size:11.5px;color:var(--salvia);margin-bottom:0"><span class="ms" style="font-size:15px">info</span> "Vencida" se asigna automÃ¡ticamente cuando una cotizaciÃ³n en Borrador o Enviada pasa su vigencia.</p>`);
+      <p style="font-size:11.5px;color:var(--salvia);margin-bottom:0"><span class="ms" style="font-size:15px">info</span> "Vencida" se asigna automáticamente cuando una cotización en Borrador o Enviada pasa su vigencia.</p>`);
 };
 
 window.cambiarEstatusCot = async (folio, estatus) => {
-  if (estatus === 'Aceptada' && !confirm('Al aceptarla ya no podrÃ¡ editarse. Â¿Continuar?')) return;
+  if (estatus === 'Aceptada' && !confirm('Al aceptarla ya no podrá editarse. ¿Continuar?')) return;
   busy(true);
   try {
     await rpc('apiCambiarEstatusCotizacion', S.token, folio, estatus);
-    cerrarModal(); toast(`${folio} â†’ ${estatus}`); VISTAS.cotizaciones();
+    cerrarModal(); toast(`${folio} → ${estatus}`); VISTAS.cotizaciones();
   } catch (e) { toast(e.message, 'err'); } finally { busy(false); }
 };
 
@@ -577,18 +577,18 @@ window.modalCotizacion = async () => {
     rpc('apiListar', S.token, 'Precios', { soloActivos: true }),
     rpc('apiListar', S.token, 'Promociones', { soloActivos: true })
   ]);
-  const vigentes = promos.filter((p) => p.Vigente === 'SÃ­');
-  abrirModal('Nueva cotizaciÃ³n', `
+  const vigentes = promos.filter((p) => p.Vigente === 'Sí');
+  abrirModal('Nueva cotización', `
       <form id="fCot">
         <div class="grid g-2">
           <label class="fld"><span>Paciente *</span>
             <div class="ac-wrap">
-              <input id="cPacTxt" placeholder="Escribe nombre, telÃ©fono o IDâ€¦" autocomplete="off" required>
+              <input id="cPacTxt" placeholder="Escribe nombre, teléfono o ID…" autocomplete="off" required>
               <input type="hidden" id="cPac">
               <div class="ac-list" id="cPacList"></div>
             </div>
           </label>
-          <label class="fld"><span>PromociÃ³n</span><select id="cProm"><option value="">Sin promociÃ³n</option>${vigentes.map((p) => `<option value="${p.ID_Promocion}">${esc(p.Nombre)}</option>`).join('')}</select></label>
+          <label class="fld"><span>Promoción</span><select id="cProm"><option value="">Sin promoción</option>${vigentes.map((p) => `<option value="${p.ID_Promocion}">${esc(p.Nombre)}</option>`).join('')}</select></label>
         </div>
         <div style="display:flex;gap:8px;margin-bottom:12px">
           <select id="cSrv" class="tb-sel" style="flex:1">${srvs.map((s) => `<option value="${s.ID_Servicio}">${esc(s.Descripcion)} (${money(s.Precio_Base)})</option>`).join('')}</select>
@@ -597,7 +597,7 @@ window.modalCotizacion = async () => {
         </div>
         <div id="cItems" style="margin-bottom:12px"></div>
         <div style="text-align:right;font-size:18px;font-weight:700;margin-bottom:12px">Total estimado: <span id="cTot">$0.00</span></div>
-        <button class="btn btn-primary btn-block" type="submit">GUARDAR COTIZACIÃ“N</button>
+        <button class="btn btn-primary btn-block" type="submit">GUARDAR COTIZACIÓN</button>
       </form>`, '', true);
   const normTxt = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const renderPacList = (q = '') => {
@@ -645,7 +645,7 @@ window.modalCotizacion = async () => {
     busy(true);
     try {
       await rpc('apiGuardarCotizacion', S.token, { ID_Paciente: $('#cPac').value, ID_Promocion: $('#cProm').value }, items);
-      cerrarModal(); toast('CotizaciÃ³n guardada'); VISTAS.cotizaciones();
+      cerrarModal(); toast('Cotización guardada'); VISTAS.cotizaciones();
     } catch (err) { toast(err.message, 'err'); } finally { busy(false); }
   };
 };
@@ -674,7 +674,7 @@ VISTAS.consulta = async () => {
       <div class="card">${tabla([
     { t: 'ID', k: 'ID_Consulta' }, { t: 'Fecha', k: 'Fecha' }, { t: 'Paciente', k: 'Paciente' },
     { t: 'Servicio', k: 'Servicio' }, { t: 'Cobrado', cls: 'num', html: (r) => money(r.Importe_Cobrado) },
-    { t: 'Por cobrar', cls: 'num', html: (r) => Number(r.Saldo_Pendiente) > 0 ? `<b style="color:var(--err)">${money(r.Saldo_Pendiente)}</b>` : 'â€”' },
+    { t: 'Por cobrar', cls: 'num', html: (r) => Number(r.Saldo_Pendiente) > 0 ? `<b style="color:var(--err)">${money(r.Saldo_Pendiente)}</b>` : '—' },
     { t: 'Pago', html: (r) => badge(r.Estatus_Pago) },
     {
       t: '', cls: 'acts', html: (r) => puede('Consulta', 2) && (r.Estatus_Pago === 'Pendiente' || r.Estatus_Pago === 'Parcial')
@@ -687,14 +687,14 @@ window.modalCompletarPago = (id) => {
   const c = (window._con.rows || []).find((x) => x.ID_Consulta === id);
   if (!c) return;
   const saldo = Number(c.Saldo_Pendiente) || 0;
-  abrirModal(`Completar pago Â· ${c.ID_Consulta}`, `
+  abrirModal(`Completar pago · ${c.ID_Consulta}`, `
       <form id="fComp" class="grid g-2">
         <div class="card" style="grid-column:1/-1;background:var(--hueso);padding:12px">
-          <b>${esc(c.Paciente)}</b> Â· ${esc(c.Servicio || 'Consulta')}<br>
-          <small>Cobrado: <b>${money(c.Importe_Cobrado)}</b> Â· Saldo pendiente: <b style="color:var(--err)">${money(saldo)}</b></small>
+          <b>${esc(c.Paciente)}</b> · ${esc(c.Servicio || 'Consulta')}<br>
+          <small>Cobrado: <b>${money(c.Importe_Cobrado)}</b> · Saldo pendiente: <b style="color:var(--err)">${money(saldo)}</b></small>
         </div>
         <label class="fld"><span>Monto a abonar *</span><input type="number" step="0.01" min="0.01" max="${saldo > 0 ? saldo : ''}" id="cpMonto" value="${saldo}" required></label>
-        <label class="fld"><span>Forma de pago</span><select id="cpForma"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta de dÃ©bito</option><option>Tarjeta de crÃ©dito</option></select></label>
+        <label class="fld"><span>Forma de pago</span><select id="cpForma"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta de débito</option><option>Tarjeta de crédito</option></select></label>
         <div style="grid-column:1/-1"><button class="btn btn-primary btn-block" type="submit">Registrar pago</button></div>
       </form>`);
   $('#fComp').onsubmit = async (e) => {
@@ -720,17 +720,17 @@ window.modalConsulta = () => {
   abrirModal('Registrar consulta', `
       <form id="fCon" class="grid g-2">
         <label class="fld"><span>Fecha *</span><input type="date" name="Fecha" value="${hoy()}" required></label>
-        <label class="fld"><span>Forma de pago</span><select name="Forma_Pago"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta de dÃ©bito</option><option>Tarjeta de crÃ©dito</option></select></label>
+        <label class="fld"><span>Forma de pago</span><select name="Forma_Pago"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta de débito</option><option>Tarjeta de crédito</option></select></label>
         <label class="fld" style="grid-column:1/-1"><span>Paciente *</span>
           <div class="ac-wrap">
-            <input id="conPacTxt" placeholder="Escribe nombre, telÃ©fono o IDâ€¦" autocomplete="off" required>
+            <input id="conPacTxt" placeholder="Escribe nombre, teléfono o ID…" autocomplete="off" required>
             <input type="hidden" name="ID_Paciente" id="conPac">
             <div class="ac-list" id="conPacList"></div>
           </div>
         </label>
         <label class="fld" style="grid-column:1/-1"><span>Servicio</span>
           <div class="ac-wrap">
-            <input id="conSrvTxt" placeholder="Escribe nombre o categorÃ­a del servicioâ€¦" autocomplete="off">
+            <input id="conSrvTxt" placeholder="Escribe nombre o categoría del servicio…" autocomplete="off">
             <input type="hidden" name="ID_Servicio" id="conSrv">
             <div class="ac-list" id="conSrvList"></div>
           </div>
@@ -790,7 +790,7 @@ window.modalConsulta = () => {
     (p) => { $('#conPac').value = p.ID_Paciente; });
 
   setupAc($('#conSrvTxt'), $('#conSrv'), $('#conSrvList'), srvs,
-    (s) => s.Descripcion, (s) => `${s.Categoria} Â· ${money(s.Precio_Base)}`,
+    (s) => s.Descripcion, (s) => `${s.Categoria} · ${money(s.Precio_Base)}`,
     (s) => { $('#conSrv').value = s.ID_Servicio; precioSrv = Number(s.Precio_Base) || 0; $('#conCob').value = ''; syncMontos(); });
 
   $('#fCon').onsubmit = async (e) => {
@@ -810,15 +810,15 @@ VISTAS.precios = async () => {
   $('#view').innerHTML = `
       <div class="toolbar"><div class="tb-left"></div><div class="tb-right">${puede('Precios', 2) ? `<button class="btn btn-primary" onclick="modalPrecio()">+ Nuevo servicio</button>` : ''}</div></div>
       <div class="card">${tabla([
-    { t: 'ID', k: 'ID_Servicio' }, { t: 'CategorÃ­a', k: 'Categoria' }, { t: 'DescripciÃ³n', k: 'Descripcion' },
+    { t: 'ID', k: 'ID_Servicio' }, { t: 'Categoría', k: 'Categoria' }, { t: 'Descripción', k: 'Descripcion' },
     { t: 'Precio', cls: 'num', html: (r) => money(r.Precio_Base) }, { t: 'Impuesto', html: (r) => `${r.Tasa_Impuesto || 0}%` },
     { t: 'Estatus', html: (r) => badge(r.Estatus) }
   ], rows)}</div>`;
 };
 window.modalPrecio = () => {
   abrirModal('Nuevo servicio', `<form id="fPr" class="grid g-2">
-      <label class="fld"><span>CategorÃ­a *</span><input name="Categoria" required></label>
-      <label class="fld"><span>DescripciÃ³n *</span><input name="Descripcion" required></label>
+      <label class="fld"><span>Categoría *</span><input name="Categoria" required></label>
+      <label class="fld"><span>Descripción *</span><input name="Descripcion" required></label>
       <label class="fld"><span>Precio base *</span><input type="number" step="0.01" name="Precio_Base" required></label>
       <label class="fld"><span>Tasa impuesto (%)</span><input type="number" step="0.01" name="Tasa_Impuesto" value="0"></label>
       <div style="grid-column:1/-1"><button class="btn btn-primary btn-block" type="submit">Guardar</button></div></form>`);
@@ -834,34 +834,34 @@ VISTAS.promociones = async () => {
   window._promos = rows;
   $('#view').innerHTML = `
       <div class="toolbar">
-        <div class="tb-left"><button class="btn btn-soft" onclick="ayudaPromociones()"><span class="ms">help</span>Â¿CÃ³mo funcionan?</button></div>
-        <div class="tb-right">${puede('Promociones', 2) ? `<button class="btn btn-primary" onclick="modalPromo()">+ Nueva promociÃ³n</button>` : ''}</div>
+        <div class="tb-left"><button class="btn btn-soft" onclick="ayudaPromociones()"><span class="ms">help</span>¿Cómo funcionan?</button></div>
+        <div class="tb-right">${puede('Promociones', 2) ? `<button class="btn btn-primary" onclick="modalPromo()">+ Nueva promoción</button>` : ''}</div>
       </div>
       <div class="card">${tabla([
     { t: 'ID', k: 'ID_Promocion' }, { t: 'Nombre', k: 'Nombre' },
     { t: 'Tipo', k: 'Tipo' }, { t: 'Valor', k: 'Valor' }, { t: 'Vigencia', html: (r) => `${r.Fecha_Inicio} al ${r.Fecha_Fin}` },
     { t: 'Condiciones', k: 'Condiciones' },
-    { t: 'Vigente', html: (r) => badge(r.Vigente === 'SÃ­' ? 'Activa' : 'Inactiva') },
+    { t: 'Vigente', html: (r) => badge(r.Vigente === 'Sí' ? 'Activa' : 'Inactiva') },
     { t: '', cls: 'acts', html: (r) => puede('Promociones', 2) ? `<button class="btn btn-sm btn-ghost" onclick="modalPromo('${r.ID_Promocion}')">Editar</button>` : '' }
   ], rows)}</div>`;
 };
 
 window.ayudaPromociones = () => {
-  abrirModal('Ayuda Â· Tipos de promociÃ³n', `
+  abrirModal('Ayuda · Tipos de promoción', `
       <div style="font-size:13px;line-height:1.5;display:grid;gap:10px">
-        <p style="margin:0;color:var(--salvia)">Ejemplo base: Limpieza $600 Ã— 1 + Resina $800 Ã— 2 = <b>$2,200</b>.</p>
+        <p style="margin:0;color:var(--salvia)">Ejemplo base: Limpieza $600 × 1 + Resina $800 × 2 = <b>$2,200</b>.</p>
         <div class="card" style="padding:12px;background:var(--hueso)"><b>1. Porcentaje</b><br>Valor = % de descuento (0 a 100). Ej. Valor 10 descuenta $220.</div>
         <div class="card" style="padding:12px;background:var(--hueso)"><b>2. Monto fijo</b><br>Valor = pesos a descontar del total. Ej. Valor 300 descuenta $300.</div>
         <div class="card" style="padding:12px;background:var(--hueso)"><b>3. 2x1</b><br>Valor no se usa (deja 0). Por cada 2 unidades del mismo servicio, 1 es gratis.</div>
-        <div class="card" style="padding:12px;background:var(--hueso)"><b>4. Paquete</b><br>Valor = precio final del paquete. Ej. Valor 1800 descuenta $400 ($2,200 âˆ’ $1,800).</div>
-        <div class="card" style="padding:12px;background:var(--hueso)"><b>5. Otro (Libre)</b><br>No aplica descuento automÃ¡tico en dinero. Ãšsalo para meses sin intereses, pago en una exhibiciÃ³n, regalos o condiciones especiales (escrÃ­belas en <b>Condiciones</b>).</div>
+        <div class="card" style="padding:12px;background:var(--hueso)"><b>4. Paquete</b><br>Valor = precio final del paquete. Ej. Valor 1800 descuenta $400 ($2,200 − $1,800).</div>
+        <div class="card" style="padding:12px;background:var(--hueso)"><b>5. Otro (Libre)</b><br>No aplica descuento automático en dinero. Úsalo para meses sin intereses, pago en una exhibición, regalos o condiciones especiales (escríbelas en <b>Condiciones</b>).</div>
       </div>`);
 };
 
 window.modalPromo = (id) => {
   const p = (window._promos || []).find((x) => x.ID_Promocion === id) || {};
   const tipos = ['Porcentaje', 'Monto fijo', '2x1', 'Paquete', 'Otro'];
-  abrirModal(id ? 'Editar promociÃ³n' : 'Nueva promociÃ³n', `<form id="fPm" class="grid g-2">
+  abrirModal(id ? 'Editar promoción' : 'Nueva promoción', `<form id="fPm" class="grid g-2">
       <label class="fld" style="grid-column:1/-1"><span>Nombre *</span><input name="Nombre" value="${esc(p.Nombre)}" required></label>
       <label class="fld">
         <span style="display:flex;align-items:center;justify-content:space-between">Tipo <button type="button" class="ic-btn sm" title="Ayuda sobre tipos" onclick="ayudaPromociones()"><span class="ms" style="font-size:17px;color:var(--cobre)">help</span></button></span>
@@ -870,7 +870,7 @@ window.modalPromo = (id) => {
       <label class="fld"><span>Valor</span><input type="number" step="0.01" name="Valor" value="${p.Valor !== undefined ? esc(p.Valor) : '0'}"></label>
       <label class="fld"><span>Inicio *</span><input type="date" name="Fecha_Inicio" value="${esc(p.Fecha_Inicio || hoy())}" required></label>
       <label class="fld"><span>Fin *</span><input type="date" name="Fecha_Fin" value="${esc(p.Fecha_Fin || hoy())}" required></label>
-      <label class="fld" style="grid-column:1/-1"><span>Condiciones / Detalles (MSI, pago en una exhibiciÃ³n, etc.)</span><textarea name="Condiciones" rows="2" placeholder="Ej. Aplica a 6 MSI o pago en una sola exhibiciÃ³n">${esc(p.Condiciones)}</textarea></label>
+      <label class="fld" style="grid-column:1/-1"><span>Condiciones / Detalles (MSI, pago en una exhibición, etc.)</span><textarea name="Condiciones" rows="2" placeholder="Ej. Aplica a 6 MSI o pago en una sola exhibición">${esc(p.Condiciones)}</textarea></label>
       ${id ? `<label class="fld" style="grid-column:1/-1"><span>Estatus</span><select name="Estatus"><option ${p.Estatus === 'Activa' ? 'selected' : ''}>Activa</option><option ${p.Estatus === 'Inactiva' ? 'selected' : ''}>Inactiva</option></select></label>` : ''}
       <div style="grid-column:1/-1"><button class="btn btn-primary btn-block" type="submit">Guardar</button></div></form>`);
   $('#fPm').onsubmit = async (e) => {
@@ -879,7 +879,7 @@ window.modalPromo = (id) => {
       const d = Object.fromEntries(new FormData(e.target));
       if (id) d.ID_Promocion = id;
       await rpc('apiGuardar', S.token, 'Promociones', d);
-      cerrarModal(); toast('PromociÃ³n guardada'); VISTAS.promociones();
+      cerrarModal(); toast('Promoción guardada'); VISTAS.promociones();
     } catch (err) { toast(err.message, 'err'); } finally { busy(false); }
   };
 };
@@ -889,7 +889,7 @@ VISTAS.gastos = async () => {
   $('#view').innerHTML = `
       <div class="toolbar"><div class="tb-left"></div><div class="tb-right">${puede('Gastos', 2) ? `<button class="btn btn-primary" onclick="modalGasto()">+ Registrar gasto</button>` : ''}</div></div>
       <div class="card">${tabla([
-    { t: 'ID', k: 'ID_Gasto' }, { t: 'Fecha', k: 'Fecha' }, { t: 'CategorÃ­a', k: 'Categoria' },
+    { t: 'ID', k: 'ID_Gasto' }, { t: 'Fecha', k: 'Fecha' }, { t: 'Categoría', k: 'Categoria' },
     { t: 'Concepto', k: 'Concepto' }, { t: 'Total', cls: 'num', html: (r) => money(r.Total) },
     { t: 'Comprobante', k: 'Comprobante' }
   ], rows.sort((a, b) => b.ID_Gasto.localeCompare(a.ID_Gasto)))}</div>`;
@@ -897,7 +897,7 @@ VISTAS.gastos = async () => {
 window.modalGasto = () => {
   abrirModal('Registrar gasto', `<form id="fGas" class="grid g-2">
       <label class="fld"><span>Fecha *</span><input type="date" name="Fecha" value="${hoy()}" required></label>
-      <label class="fld"><span>CategorÃ­a *</span><select name="Categoria"><option>Renta</option><option>Servicios</option><option>NÃ³mina</option><option>Mantenimiento</option><option>Publicidad</option><option>Otros</option></select></label>
+      <label class="fld"><span>Categoría *</span><select name="Categoria"><option>Renta</option><option>Servicios</option><option>Nómina</option><option>Mantenimiento</option><option>Publicidad</option><option>Otros</option></select></label>
       <label class="fld" style="grid-column:1/-1"><span>Concepto *</span><input name="Concepto" required></label>
       <label class="fld"><span>Importe *</span><input type="number" step="0.01" name="Importe" required></label>
       <label class="fld"><span>Impuestos</span><input type="number" step="0.01" name="Impuestos" value="0"></label>
@@ -911,14 +911,14 @@ window.modalGasto = () => {
 
 VISTAS.costos = async () => {
   const data = await rpc('apiCostosServicios', S.token);
-  $('#view').innerHTML = `<div class="card"><div class="card-hd"><h3>MÃ¡rgenes por servicio</h3></div>${tabla([
+  $('#view').innerHTML = `<div class="card"><div class="card-hd"><h3>Márgenes por servicio</h3></div>${tabla([
     { t: 'Servicio', k: 'Descripcion' }, { t: 'Precio', cls: 'num', html: (r) => money(r.Precio) },
     { t: 'Costo material', cls: 'num', html: (r) => money(r.Costo_Material) },
     { t: 'Margen', cls: 'num', html: (r) => `<b>${money(r.Margen)}</b> (${r.Margen_Pct}%)` }
   ], data.servicios)}</div>`;
 };
 
-/* ==================== ADMINISTRACIÃ“N ==================== */
+/* ==================== ADMINISTRACIÓN ==================== */
 VISTAS.admin = async () => {
   const users = await rpc('apiListarUsuarios', S.token);
   $('#view').innerHTML = `
@@ -943,7 +943,7 @@ window.respaldarAhora = async () => {
 
 window.resetPwd = async (id) => {
   busy(true);
-  try { const r = await rpc('apiRestablecerContrasena', S.token, id); abrirModal('ContraseÃ±a temporal', `<p>Usuario: <b>${esc(r.usuario)}</b></p><p>ContraseÃ±a temporal: <b style="font-size:18px">${esc(r.temporal)}</b></p>`); }
+  try { const r = await rpc('apiRestablecerContrasena', S.token, id); abrirModal('Contraseña temporal', `<p>Usuario: <b>${esc(r.usuario)}</b></p><p>Contraseña temporal: <b style="font-size:18px">${esc(r.temporal)}</b></p>`); }
   catch (e) { toast(e.message, 'err'); } finally { busy(false); }
 };
 
@@ -954,9 +954,9 @@ window.modalUsuario = () => {
         <label class="fld"><span>Nombre completo *</span><input name="Nombre" required></label>
         <label class="fld"><span>Usuario *</span><input name="Usuario" required></label>
         <label class="fld"><span>Rol</span><select name="Rol"><option>Usuario</option><option>Administrador</option></select></label>
-        <label class="fld"><span>ContraseÃ±a temporal *</span><input name="Temporal" required></label>
+        <label class="fld"><span>Contraseña temporal *</span><input name="Temporal" required></label>
       </div>
-      <div style="margin-bottom:12px"><b>Permisos por mÃ³dulo</b></div>
+      <div style="margin-bottom:12px"><b>Permisos por módulo</b></div>
       <div class="grid g-2">${mods.map((m) => `<label class="fld"><span>${m}</span><select name="P_${m}"><option>Sin acceso</option><option>Solo ver</option><option>Ver y editar</option><option>Control total</option></select></label>`).join('')}</div>
       <button class="btn btn-primary btn-block" type="submit">Crear usuario</button></form>`, '', true);
   $('#fUsr').onsubmit = async (e) => {
@@ -970,7 +970,7 @@ window.modalUsuario = () => {
   };
 };
 
-/* ==================== BÃšSQUEDA GLOBAL ==================== */
+/* ==================== BÚSQUEDA GLOBAL ==================== */
 VISTAS.busqueda = async (q) => {
   busy(true);
   try {
