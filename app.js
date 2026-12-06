@@ -194,7 +194,42 @@ function entrarApp(p) {
   $('#login').classList.add('hidden');
   $('#app').classList.remove('hidden');
   if (p.cambiar) { modalCambioPwd(true); return; }
+  iniciarNotifAgenda();
   irA('dashboard');
+}
+
+let _notifTimer = null, _citasHoy = [];
+async function revisarCitasHoy() {
+  if (!S.token || !puede('Agenda', 1)) return;
+  try {
+    const h = hoy();
+    const rows = await rpc('apiListar', S.token, 'Citas', { desde: h, hasta: h, soloActivos: true });
+    _citasHoy = rows.filter((c) => c.Estatus === 'Programada' || c.Estatus === 'Confirmada')
+      .sort((a, b) => String(a.Hora_Inicio).localeCompare(String(b.Hora_Inicio)));
+    const bdg = $('#notifBadge');
+    if (bdg) { bdg.textContent = _citasHoy.length; bdg.classList.toggle('hidden', !_citasHoy.length); }
+    const ahora = new Date(), minAhora = ahora.getHours() * 60 + ahora.getMinutes();
+    _citasHoy.forEach((c) => {
+      const [hh, mm] = String(c.Hora_Inicio || '00:00').split(':').map(Number);
+      const diff = (hh * 60 + mm) - minAhora;
+      const key = 'sd_not_' + c.ID_Cita;
+      if (diff >= 0 && diff <= 60 && !sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, '1');
+        toast(`Cita próxima (${c.Hora_Inicio}): ${c.Paciente}`);
+      }
+    });
+  } catch (e) { }
+}
+function iniciarNotifAgenda() {
+  if (_notifTimer) clearInterval(_notifTimer);
+  revisarCitasHoy();
+  _notifTimer = setInterval(revisarCitasHoy, 180000);
+  if ($('#btnNotif')) $('#btnNotif').onclick = () => {
+    const html = _citasHoy.length
+      ? _citasHoy.map((c) => `<div class="card" style="padding:10px 12px;margin-bottom:8px;background:var(--hueso)"><b>${esc(c.Hora_Inicio)}–${esc(c.Hora_Fin)}</b> · ${esc(c.Paciente)}<br><small style="color:var(--salvia)">${esc(c.Servicio || 'Consulta')} · ${esc(c.Profesional)}</small></div>`).join('')
+      : '<div class="empty"><span class="ms">event_available</span>Sin citas pendientes para hoy.</div>';
+    abrirModal(`Citas de hoy (${_citasHoy.length})`, html);
+  };
 }
 
 function cerrarLocal() {
