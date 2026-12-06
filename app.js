@@ -679,7 +679,8 @@ VISTAS.agenda = async () => {
       { t: 'Fecha', k: 'Fecha' }, { t: 'Horario', html: (r) => `${esc(r.Hora_Inicio)}–${esc(r.Hora_Fin)}` },
       { t: 'Paciente', k: 'Paciente' }, { t: 'Servicio', k: 'Servicio' }, { t: 'Profesional', k: 'Profesional' },
       { t: 'Estatus', html: (r) => badge(r.Estatus) },
-      { t: '', cls: 'acts', html: (r) => puede('Agenda', 2) && r.Estatus !== 'Cancelada' ? `<button class="btn btn-sm btn-danger" onclick="cancelarCita('${r.ID_Cita}')">Cancelar</button>` : '' }
+      { t: '', cls: 'acts', html: (r) => puede('Agenda', 2) && r.Estatus !== 'Cancelada'
+        ? `<button class="btn btn-sm btn-soft" onclick="modalReprogramar('${r.ID_Cita}')">Reprogramar</button><button class="btn btn-sm btn-danger" onclick="cancelarCita('${r.ID_Cita}')">Cancelar</button>` : '' }
     ], list, 'Sin citas para la fecha seleccionada.');
   };
   $('#view').innerHTML = `
@@ -809,12 +810,43 @@ window.modalCita = () => {
   };
 };
 
-window.cancelarCita = async (id) => {
-  const m = prompt('Motivo de cancelación:');
-  if (m === null) return;
-  busy(true);
-  try { await rpc('apiDesactivar', S.token, 'Citas', id, m); toast('Cita cancelada'); VISTAS.agenda(); }
-  catch (e) { toast(e.message, 'err'); } finally { busy(false); }
+window.modalReprogramar = (id) => {
+  const { citas, profs } = window._ag;
+  const c = citas.find((x) => x.ID_Cita === id); if (!c) return;
+  abrirModal(`Reprogramar · ${c.Paciente}`, `
+    <form id="fRep" class="grid g-2">
+      <label class="fld"><span>Nueva fecha *</span><input type="date" name="Fecha" value="${esc(c.Fecha)}" required></label>
+      <label class="fld"><span>Profesional</span><select name="Profesional">${profs.map((p) => `<option ${p === c.Profesional ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>
+      <label class="fld"><span>Hora inicio *</span><input type="time" name="Hora_Inicio" value="${esc(c.Hora_Inicio)}" required></label>
+      <label class="fld"><span>Hora fin *</span><input type="time" name="Hora_Fin" value="${esc(c.Hora_Fin)}" required></label>
+      <label class="fld" style="grid-column:1/-1"><span>Notas</span><input name="Notas" value="${esc(c.Notas || '')}"></label>
+      <div style="grid-column:1/-1"><button class="btn btn-primary btn-block" type="submit">Guardar cambios</button></div>
+    </form>`);
+  $('#fRep').onsubmit = async (e) => {
+    e.preventDefault(); busy(true);
+    try {
+      const d = Object.fromEntries(new FormData(e.target));
+      d.ID_Cita = c.ID_Cita; d.ID_Paciente = c.ID_Paciente; d.ID_Servicio = c.ID_Servicio || '';
+      await rpc('apiGuardar', S.token, 'Citas', d);
+      cerrarModal(); toast('Cita reprogramada'); VISTAS.agenda();
+    } catch (err) { toast(err.message, 'err'); } finally { busy(false); }
+  };
+};
+
+window.cancelarCita = (id) => {
+  abrirModal('Cancelar cita', `
+    <form id="fCan">
+      <label class="fld"><span>Motivo de cancelación</span><textarea id="canMot" rows="3" placeholder="Escribe el motivo (opcional)…"></textarea></label>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" class="btn btn-ghost" onclick="cerrarModal()">Volver</button>
+        <button type="submit" class="btn btn-danger">Confirmar cancelación</button>
+      </div>
+    </form>`);
+  $('#fCan').onsubmit = async (e) => {
+    e.preventDefault(); busy(true);
+    try { await rpc('apiDesactivar', S.token, 'Citas', id, $('#canMot').value.trim()); cerrarModal(); toast('Cita cancelada'); VISTAS.agenda(); }
+    catch (err) { toast(err.message, 'err'); } finally { busy(false); }
+  };
 };
 
 /* ==================== COTIZACIONES ==================== */
