@@ -185,8 +185,8 @@ function entrarApp(p) {
   S.perms = p.permisos;
   S.cfg = p.cfg || S.cfg;
   sessionStorage.setItem('sd_tok', p.token);
-  $('#sbLogo').src = $('#imgLogo').src;
-  $('#busyImg').src = $('#imgCarga').src;
+  if ($('#sbLogo') && $('#imgLogo')) $('#sbLogo').src = $('#imgLogo').src;
+  if ($('#busyImg') && $('#imgCarga')) $('#busyImg').src = $('#imgCarga').src;
   $('#sbName').textContent = S.user.nombre;
   $('#sbRole').textContent = S.user.rol;
   $('#sbAv').textContent = (S.user.nombre || 'U').charAt(0).toUpperCase();
