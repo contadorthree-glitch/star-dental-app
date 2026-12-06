@@ -1,5 +1,5 @@
 // PEGA AQUI LA URL DE TU WEB APP DE APPS SCRIPT (termina en /exec)
-const API_URL = 'https://script.google.com/macros/s/AKfycbzPC1S-fEppHrmbh4wva8WJH3LEJmRk6w3KHoWFSfkqAR_nI7u0ZOzmcJWmwT9GnhbqBg/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxOmdFGXmAyv6Y_-bBzoZ90ublo8P_QKbsIeVv14YNKMoaid3jsX_4mCZAVMfakOWAR/exec';
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => { }));
