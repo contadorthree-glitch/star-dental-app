@@ -125,6 +125,7 @@ const MENU = [
   { id: 'dashboard', lbl: 'Inicio', ic: 'dashboard', sec: 'Principal' },
   { id: 'expediente', lbl: 'Expediente clínico', ic: 'folder_shared', mod: 'Expediente', sec: 'Operación' },
   { id: 'notas', lbl: 'Notas de Evolución', ic: 'clinical_notes', mod: 'Expediente', sec: 'Operación' },
+  { id: 'recetas', lbl: 'Recetas', ic: 'prescriptions', mod: 'Expediente', sec: 'Operación' },
   { id: 'agenda', lbl: 'Agenda', ic: 'calendar_month', mod: 'Agenda', sec: 'Operación' },
   { id: 'cotizaciones', lbl: 'Cotizaciones', ic: 'request_quote', mod: 'Cotizaciones', sec: 'Operación' },
   { id: 'consulta', lbl: 'Consulta', ic: 'medical_services', mod: 'Consulta', sec: 'Operación' },
@@ -1849,6 +1850,197 @@ VISTAS.contabilidad = async (anioParam) => {
     },
     options: { responsive: true, maintainAspectRatio: false }
   });
+};
+
+/* ==================== RECETAS ==================== */
+const CAT_MEDS = [
+  { g: '1. Analgésicos y antiinflamatorios', m: [
+    { n: 'Paracetamol', f: 'Tabletas', c: '500 y 650 mg', v: 'Oral' },
+    { n: 'Ibuprofeno', f: 'Tabletas', c: '400, 600 y 800 mg', v: 'Oral' },
+    { n: 'Ketorolaco', f: 'Tabletas', c: '10 mg', v: 'Oral' },
+    { n: 'Ketorolaco', f: 'Tabletas sublinguales', c: '30 mg', v: 'Sublingual' },
+    { n: 'Clonixinato de lisina', f: 'Tabletas', c: '125 y 250 mg', v: 'Oral' }
+  ]},
+  { g: '2. Antibióticos', m: [
+    { n: 'Amoxicilina', f: 'Cápsulas', c: '500 mg', v: 'Oral' },
+    { n: 'Amoxicilina + ácido clavulánico', f: 'Cápsulas', c: '500/125 mg', v: 'Oral' },
+    { n: 'Clindamicina', f: 'Cápsulas', c: '300 mg', v: 'Oral' },
+    { n: 'Clindamicina', f: 'Solución inyectable', c: '300 mg/2 ml; 600 mg/4 ml', v: 'Intramuscular / IV' },
+    { n: 'Metronidazol', f: 'Tabletas', c: '250 y 500 mg', v: 'Oral' },
+    { n: 'Metronidazol', f: 'Infusión intravenosa', c: '500 mg/100 ml', v: 'Intravenosa' },
+    { n: 'Azitromicina', f: 'Tabletas', c: '500 mg', v: 'Oral' },
+    { n: 'Claritromicina', f: 'Tabletas', c: '250 y 500 mg', v: 'Oral' }
+  ]},
+  { g: '3. Corticoesteroides', m: [
+    { n: 'Dexametasona', f: 'Tabletas', c: '0.5 y 4 mg', v: 'Oral' },
+    { n: 'Dexametasona', f: 'Solución inyectable', c: '4 mg/1 ml; 8 mg/2 ml', v: 'Intramuscular / IV' }
+  ]},
+  { g: '4. Antifúngicos', m: [
+    { n: 'Nistatina', f: 'Suspensión oral', c: '100,000 UI/ml', v: 'Oral' },
+    { n: 'Fluconazol', f: 'Cápsulas', c: '50, 100 y 150 mg', v: 'Oral' }
+  ]},
+  { g: '5. Antivirales', m: [
+    { n: 'Aciclovir', f: 'Tabletas', c: '200, 400 y 800 mg', v: 'Oral' }
+  ]},
+  { g: '6. Antisépticos y antiinflamatorios bucales', m: [
+    { n: 'Clorhexidina', f: 'Enjuague bucal', c: '0.12% y 0.2%', v: 'Tópica bucal' },
+    { n: 'Clorhexidina', f: 'Gel bucal', c: '0.2% y 1%', v: 'Tópica bucal' },
+    { n: 'Bencidamina', f: 'Enjuague bucal', c: '0.15%', v: 'Tópica bucal' }
+  ]},
+  { g: '7. Analgésicos infantiles', m: [
+    { n: 'Paracetamol', f: 'Suspensión oral', c: '120 mg/5 ml (24 mg/ml)', v: 'Oral', mgml: 24 },
+    { n: 'Ibuprofeno', f: 'Suspensión oral', c: '200 mg/5 ml (40 mg/ml)', v: 'Oral', mgml: 40 }
+  ]},
+  { g: '8. Antibióticos infantiles', m: [
+    { n: 'Amoxicilina', f: 'Suspensión oral', c: '250 mg/5 ml (50 mg/ml)', v: 'Oral', mgml: 50 },
+    { n: 'Amoxicilina + ácido clavulánico', f: 'Suspensión oral', c: '250/62.5 mg/5 ml (50/12.5 mg/ml)', v: 'Oral', mgml: 50 }
+  ]}
+];
+
+VISTAS.recetas = async () => {
+  const rows = await rpc('apiListar', S.token, 'Recetas', {});
+  $('#view').innerHTML = `
+    <div class="toolbar">
+      <div class="tb-left"><h3 style="margin:0">Recetas emitidas</h3></div>
+      <div class="tb-right">${puede('Expediente', 2) ? `<button class="btn btn-primary" onclick="modalReceta()"><span class="ms">add</span>Nueva receta</button>` : ''}</div>
+    </div>
+    <div class="card">${tabla([
+      { t: 'Folio', k: 'Folio' }, { t: 'Fecha', k: 'Fecha' }, { t: 'Paciente', k: 'Paciente' },
+      { t: 'Edad', k: 'Edad' }, { t: 'Estatus', html: (r) => badge(r.Estatus) },
+      { t: '', cls: 'acts', html: (r) => `<button class="btn btn-sm btn-cobre" onclick="pdfReceta('${r.Folio}')">PDF Media Carta</button>` }
+    ], rows.sort((a, b) => b.Folio.localeCompare(a.Folio)))}</div>`;
+};
+
+window.pdfReceta = async (folio) => {
+  busy(true);
+  try { descargarBase64(await rpc('apiGenerarPdfReceta', S.token, folio)); toast('Receta PDF generada'); }
+  catch (e) { toast(e.message, 'err'); } finally { busy(false); }
+};
+
+window.modalReceta = async () => {
+  const pacs = await rpc('apiListar', S.token, 'Pacientes', { soloActivos: true });
+  const normTxt = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  abrirModal('Nueva receta (Media carta)', `
+    <form id="fRec">
+      <div class="grid g-2">
+        <label class="fld" style="grid-column:1/-1"><span>Paciente *</span>
+          <div class="ac-wrap"><input id="recPacTxt" placeholder="Escribe nombre, teléfono o ID…" autocomplete="off" required><input type="hidden" id="recPac"><div class="ac-list" id="recPacList"></div></div>
+        </label>
+        <label class="fld"><span>Edad</span><input id="recEdad"></label>
+        <label class="fld"><span>Peso (kg)</span><input type="number" step="0.1" min="0" id="recPeso"></label>
+        <label class="fld" style="grid-column:1/-1"><span>Alergias</span><input id="recAlerg" placeholder="Negadas o especificar"></label>
+      </div>
+
+      <details style="background:var(--hueso);border:1px solid var(--arena);border-radius:10px;padding:10px;margin-bottom:12px">
+        <summary style="cursor:pointer;font-weight:700;font-size:13px;color:var(--navy)">StarDental Kids · Calculadora pediátrica</summary>
+        <div class="grid g-3" style="margin-top:8px">
+          <label class="fld"><span>Medicamento</span><select id="kidMed"><option value="24">Paracetamol (24 mg/ml)</option><option value="40">Ibuprofeno (40 mg/ml)</option><option value="50">Amoxicilina (50 mg/ml)</option><option value="50">Amoxi/Clav (50/12.5 mg/ml)</option></select></label>
+          <label class="fld"><span>Modalidad</span><select id="kidMod"><option value="dia">mg/kg/día</option><option value="dosis">mg/kg/dosis</option></select></label>
+          <label class="fld"><span>Dosis (mg/kg)</span><input type="number" step="0.1" min="0" id="kidDosis" value="10"></label>
+          <label class="fld"><span>Intervalo (hrs)</span><input type="number" min="1" id="kidInt" value="8"></label>
+          <label class="fld"><span>Duración (días)</span><input type="number" min="1" id="kidDias" value="5"></label>
+          <div style="display:flex;align-items:flex-end;margin-bottom:14px"><button type="button" class="btn btn-soft btn-block" id="kidCalc">Calcular</button></div>
+        </div>
+        <div id="kidRes" style="font-size:12.5px;color:var(--navy);font-weight:500"></div>
+      </details>
+
+      <label class="fld"><span>Agregar medicamento (búsqueda inteligente por grupo)</span>
+        <div class="ac-wrap"><input id="recMedTxt" placeholder="Busca medicamento o categoría…" autocomplete="off"><div class="ac-list" id="recMedList"></div></div>
+      </label>
+      <div id="recItems" style="display:grid;gap:8px;margin-bottom:12px"></div>
+      <label class="fld"><span>Indicaciones adicionales</span><textarea id="recExtra" rows="2"></textarea></label>
+      <button class="btn btn-primary btn-block" type="submit">Guardar y Generar Receta PDF</button>
+    </form>`, '', true);
+
+  const renderPacs = (q = '') => {
+    const nq = normTxt(q.trim());
+    const hits = pacs.filter((p) => !nq || normTxt(`${p.Nombre} ${p.Apellidos} ${p.Telefono || ''} ${p.ID_Paciente}`).includes(nq)).slice(0, 20);
+    $('#recPacList').innerHTML = hits.length ? hits.map((p, i) => `<div class="ac-item" data-i="${i}"><span><b>${esc(p.Nombre)} ${esc(p.Apellidos)}</b></span><small>${esc(p.Telefono || p.ID_Paciente)}</small></div>`).join('') : '<div class="ac-item">Sin coincidencias</div>';
+    $$('.ac-item[data-i]', $('#recPacList')).forEach((el) => {
+      el.onmousedown = () => {
+        const p = hits[Number(el.dataset.i)];
+        $('#recPac').value = p.ID_Paciente; $('#recPacTxt').value = `${p.Nombre} ${p.Apellidos}`;
+        $('#recEdad').value = p.Edad || '';
+        $('#recPacList').classList.remove('open');
+      };
+    });
+  };
+  $('#recPacTxt').onfocus = () => { renderPacs($('#recPacTxt').value); $('#recPacList').classList.add('open'); };
+  $('#recPacTxt').oninput = (e) => { $('#recPac').value = ''; renderPacs(e.target.value); $('#recPacList').classList.add('open'); };
+  $('#recPacTxt').onblur = () => setTimeout(() => $('#recPacList') && $('#recPacList').classList.remove('open'), 150);
+
+  const meds = [];
+  const renderMeds = () => {
+    $('#recItems').innerHTML = meds.map((m, i) => `
+      <div class="card" style="padding:10px;background:var(--hueso)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <b>${i + 1}. ${esc(m.medicamento)} (${esc(m.forma)} · ${esc(m.concentracion)})</b>
+          <button type="button" class="btn btn-sm btn-danger" onclick="window._delRec(${i})">Quitar</button>
+        </div>
+        <div class="grid g-2">
+          <label class="fld" style="margin-bottom:6px"><span>Dosis</span><input value="${esc(m.dosis)}" oninput="window._updRec(${i},'dosis',this.value)" placeholder="Ej. 1 tableta / 5 ml"></label>
+          <label class="fld" style="margin-bottom:6px"><span>Vía</span><input value="${esc(m.via)}" oninput="window._updRec(${i},'via',this.value)"></label>
+          <label class="fld" style="margin-bottom:6px"><span>Cada cuánto se toma</span><input value="${esc(m.frecuencia)}" oninput="window._updRec(${i},'frecuencia',this.value)" placeholder="Ej. Cada 8 horas"></label>
+          <label class="fld" style="margin-bottom:6px"><span>Cuánto tiempo</span><input value="${esc(m.duracion)}" oninput="window._updRec(${i},'duracion',this.value)" placeholder="Ej. Por 5 días"></label>
+          <label class="fld" style="grid-column:1/-1;margin-bottom:0"><span>Indicaciones</span><input value="${esc(m.indicaciones)}" oninput="window._updRec(${i},'indicaciones',this.value)" placeholder="Ej. Tomar después de los alimentos"></label>
+        </div>
+      </div>`).join('');
+  };
+  window._delRec = (i) => { meds.splice(i, 1); renderMeds(); };
+  window._updRec = (i, k, v) => { meds[i][k] = v; };
+
+  const renderCat = (q = '') => {
+    const nq = normTxt(q.trim());
+    let html = '';
+    CAT_MEDS.forEach((cat, ci) => {
+      const hits = cat.m.filter((x) => !nq || normTxt(`${cat.g} ${x.n} ${x.f} ${x.c}`).includes(nq));
+      if (!hits.length) return;
+      html += `<div style="padding:5px 10px;background:var(--hueso);font-size:11px;font-weight:700;color:var(--navy)">${esc(cat.g)}</div>`;
+      html += hits.map((x) => {
+        const mi = cat.m.indexOf(x);
+        return `<div class="ac-item" data-c="${ci}" data-m="${mi}"><span><b>${esc(x.n)}</b> · ${esc(x.f)}</span><small>${esc(x.c)}</small></div>`;
+      }).join('');
+    });
+    $('#recMedList').innerHTML = html || '<div class="ac-item">Sin coincidencias</div>';
+    $$('.ac-item[data-c]', $('#recMedList')).forEach((el) => {
+      el.onmousedown = () => {
+        const x = CAT_MEDS[Number(el.dataset.c)].m[Number(el.dataset.m)];
+        meds.push({ medicamento: x.n, forma: x.f, concentracion: x.c, via: x.v, dosis: '', frecuencia: '', duracion: '', indicaciones: '' });
+        $('#recMedTxt').value = ''; $('#recMedList').classList.remove('open');
+        renderMeds();
+      };
+    });
+  };
+  $('#recMedTxt').onfocus = () => { renderCat($('#recMedTxt').value); $('#recMedList').classList.add('open'); };
+  $('#recMedTxt').oninput = (e) => { renderCat(e.target.value); $('#recMedList').classList.add('open'); };
+  $('#recMedTxt').onblur = () => setTimeout(() => $('#recMedList') && $('#recMedList').classList.remove('open'), 150);
+
+  $('#kidCalc').onclick = () => {
+    const peso = Number($('#recPeso').value), dosis = Number($('#kidDosis').value),
+      inter = Number($('#kidInt').value), dias = Number($('#kidDias').value), conc = Number($('#kidMed').value);
+    if (peso <= 0 || dosis <= 0 || inter <= 0 || dias <= 0) { $('#kidRes').textContent = 'Captura peso, dosis, intervalo y días mayores a 0.'; return; }
+    const tomasDia = 24 / inter;
+    const mgToma = $('#kidMod').value === 'dia' ? (peso * dosis) / tomasDia : (peso * dosis);
+    const mlToma = Math.round((mgToma / conc) * 10) / 10;
+    const volTot = Math.round(mlToma * tomasDia * dias * 10) / 10;
+    $('#kidRes').innerHTML = `Resultado: <b>${Math.round(mgToma)} mg</b> / toma = <b>${mlToma} ml</b> cada ${inter} hrs · Total: <b>${volTot} ml</b> en ${dias} días.`;
+  };
+
+  $('#fRec').onsubmit = async (e) => {
+    e.preventDefault();
+    if (!$('#recPac').value) { toast('Selecciona un paciente.', 'err'); return; }
+    if (!meds.length) { toast('Agrega al menos un medicamento.', 'err'); return; }
+    busy(true);
+    try {
+      const saved = await rpc('apiGuardarReceta', S.token, {
+        ID_Paciente: $('#recPac').value, Edad: $('#recEdad').value, Peso: $('#recPeso').value,
+        Alergias: $('#recAlerg').value, medicamentos: meds, Indicaciones_Extra: $('#recExtra').value
+      });
+      toast('Receta guardada');
+      descargarBase64(await rpc('apiGenerarPdfReceta', S.token, saved.Folio));
+      cerrarModal(); VISTAS.recetas();
+    } catch (err) { toast(err.message, 'err'); } finally { busy(false); }
+  };
 };
 
 /* ==================== BÚSQUEDA GLOBAL ==================== */
