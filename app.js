@@ -199,12 +199,20 @@ function entrarApp(p) {
 }
 
 let _notifTimer = null, _citasHoy = [];
+const notifLeidas = () => { try { return JSON.parse(localStorage.getItem('sd_notif_leidas') || '[]'); } catch (e) { return []; } };
+const marcarNotifLeida = (id) => {
+  const l = notifLeidas(); if (!l.includes(id)) l.push(id);
+  try { localStorage.setItem('sd_notif_leidas', JSON.stringify(l.slice(-100))); } catch (e) { }
+  _citasHoy = _citasHoy.filter((c) => c.ID_Cita !== id);
+  const bdg = $('#notifBadge');
+  if (bdg) { bdg.textContent = _citasHoy.length; bdg.classList.toggle('hidden', !_citasHoy.length); }
+};
 async function revisarCitasHoy() {
   if (!S.token || !puede('Agenda', 1)) return;
   try {
-    const h = hoy();
+    const h = hoy(), leidas = notifLeidas();
     const rows = await rpc('apiListar', S.token, 'Citas', { desde: h, hasta: h, soloActivos: true });
-    _citasHoy = rows.filter((c) => c.Estatus === 'Programada' || c.Estatus === 'Confirmada')
+    _citasHoy = rows.filter((c) => (c.Estatus === 'Programada' || c.Estatus === 'Confirmada') && !leidas.includes(c.ID_Cita))
       .sort((a, b) => String(a.Hora_Inicio).localeCompare(String(b.Hora_Inicio)));
     const bdg = $('#notifBadge');
     if (bdg) { bdg.textContent = _citasHoy.length; bdg.classList.toggle('hidden', !_citasHoy.length); }
@@ -225,10 +233,17 @@ function iniciarNotifAgenda() {
   revisarCitasHoy();
   _notifTimer = setInterval(revisarCitasHoy, 180000);
   if ($('#btnNotif')) $('#btnNotif').onclick = () => {
-    const html = _citasHoy.length
-      ? _citasHoy.map((c) => `<div class="card" style="padding:10px 12px;margin-bottom:8px;background:var(--hueso)"><b>${esc(c.Hora_Inicio)}–${esc(c.Hora_Fin)}</b> · ${esc(c.Paciente)}<br><small style="color:var(--salvia)">${esc(c.Servicio || 'Consulta')} · ${esc(c.Profesional)}</small></div>`).join('')
-      : '<div class="empty"><span class="ms">event_available</span>Sin citas pendientes para hoy.</div>';
-    abrirModal(`Citas de hoy (${_citasHoy.length})`, html);
+    const renderNotif = () => {
+      const html = _citasHoy.length
+        ? _citasHoy.map((c) => `<div class="card" onclick="quitarNotif('${c.ID_Cita}')" style="padding:10px 12px;margin-bottom:8px;background:var(--hueso);cursor:pointer;display:flex;justify-content:space-between;align-items:center">
+            <div><b>${esc(c.Hora_Inicio)}–${esc(c.Hora_Fin)}</b> · ${esc(c.Paciente)}<br><small style="color:var(--salvia)">${esc(c.Servicio || 'Consulta')} · ${esc(c.Profesional)}</small></div>
+            <span class="ms" style="font-size:18px;color:var(--salvia)" title="Marcar como vista">close</span>
+          </div>`).join('')
+        : '<div class="empty"><span class="ms">event_available</span>Sin notificaciones pendientes.</div>';
+      abrirModal(`Citas de hoy (${_citasHoy.length})`, html);
+    };
+    window.quitarNotif = (id) => { marcarNotifLeida(id); renderNotif(); };
+    renderNotif();
   };
 }
 
