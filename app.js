@@ -122,7 +122,7 @@ function leerArchivo(file) {
 
 /* ---------- Navegación y menú ---------- */
 const MENU = [
-  { id: 'dashboard', lbl: 'Dashboard', ic: 'dashboard', sec: 'Principal' },
+  { id: 'dashboard', lbl: 'Inicio', ic: 'dashboard', sec: 'Principal' },
   { id: 'expediente', lbl: 'Expediente clínico', ic: 'folder_shared', mod: 'Expediente', sec: 'Operación' },
   { id: 'notas', lbl: 'Notas de Evolución', ic: 'clinical_notes', mod: 'Expediente', sec: 'Operación' },
   { id: 'agenda', lbl: 'Agenda', ic: 'calendar_month', mod: 'Agenda', sec: 'Operación' },
