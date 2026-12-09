@@ -413,22 +413,62 @@ VISTAS.expediente = async () => {
 
 /* ==================== NOTAS DE EVOLUCIÓN ==================== */
 VISTAS.notas = async () => {
-  const rows = await rpc('apiListar', S.token, 'Pacientes', {});
-  const render = (q = '') => {
-    const f = rows.filter((r) => `${r.ID_Paciente} ${r.Nombre} ${r.Apellidos} ${r.Telefono}`.toLowerCase().includes(q.toLowerCase()));
-    $('#notTbl').innerHTML = tabla([
-      { t: 'ID', k: 'ID_Paciente' }, { t: 'Paciente', html: (r) => `<b>${esc(r.Nombre)} ${esc(r.Apellidos)}</b>` },
-      { t: 'Teléfono', k: 'Telefono' }, { t: 'Estatus', html: (r) => badge(r.Estatus) },
-      { t: '', cls: 'acts', html: (r) => `<button class="btn btn-sm btn-primary" onclick="verFicha('${r.ID_Paciente}')">Ficha / Notas</button>` }
-    ], f);
-  };
+  const pacs = await rpc('apiListar', S.token, 'Pacientes', {});
+  const normTxt = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const filaVacia = `<tr><th style="width:14%">Fecha</th><th colspan="2" style="width:22%">Signos</th><th style="width:36%">Procedimiento</th><th style="width:12%">Pago</th><th style="width:16%">Firma</th></tr>
+    <tr><td rowspan="3"></td><td style="width:8%">SpO2</td><td style="width:14%"></td><td rowspan="3"></td><td rowspan="3"></td><td rowspan="3"></td></tr>
+    <tr><td>T/A</td><td></td></tr><tr><td>Temp.</td><td></td></tr>`;
+  let bloques = ''; for (let i = 0; i < 8; i++) bloques += filaVacia;
+
   $('#view').innerHTML = `
+    <div class="card" style="margin-bottom:16px">
+      <label class="fld" style="margin:0"><span>Buscar paciente</span>
+        <div class="ac-wrap">
+          <input id="notPacTxt" placeholder="Escribe nombre, teléfono o ID…" autocomplete="off">
+          <div class="ac-list" id="notPacList"></div>
+        </div>
+      </label>
+    </div>
+    <div id="notPreview"></div>`;
+
+  const mostrar = (p) => {
+    $('#notPreview').innerHTML = `
       <div class="toolbar">
-        <div class="tb-left"><div class="search-box"><span class="ms">search</span><input id="qNot" placeholder="Buscar paciente…"></div></div>
+        <div class="tb-left"><h3 style="margin:0">Vista previa · ${esc(p.Nombre)} ${esc(p.Apellidos)}</h3></div>
+        <div class="tb-right"><button class="btn btn-primary" onclick="pdfNotas('${p.ID_Paciente}')"><span class="ms">print</span>Imprimir PDF</button></div>
       </div>
-      <div class="card" id="notTbl"></div>`;
-  $('#qNot').oninput = (e) => render(e.target.value);
-  render();
+      <div class="card">
+        <div style="background:#f4f9fa;border:1px solid #d5e6eb;padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:13px">
+          <b>Paciente:</b> ${esc(p.Nombre)} ${esc(p.Apellidos)} (${esc(p.ID_Paciente)}) &nbsp;·&nbsp; <b>Edad:</b> ${esc(p.Edad || '—')} &nbsp;·&nbsp; <b>Tel:</b> ${esc(p.Telefono || p.Celular || '—')}
+        </div>
+        <div class="tbl-wrap"><table class="tbl" style="border:1px solid #292B35">${bloques}</table></div>
+      </div>`;
+  };
+
+  const renderList = (q = '') => {
+    const nq = normTxt(q.trim());
+    const hits = pacs.filter((p) => !nq || normTxt(`${p.Nombre} ${p.Apellidos} ${p.Telefono || ''} ${p.ID_Paciente}`).includes(nq)).slice(0, 20);
+    $('#notPacList').innerHTML = hits.length
+      ? hits.map((p, i) => `<div class="ac-item" data-i="${i}"><span><b>${esc(p.Nombre)} ${esc(p.Apellidos)}</b></span><small>${esc(p.Telefono || p.ID_Paciente)}</small></div>`).join('')
+      : '<div class="ac-item" style="color:var(--salvia);cursor:default">Sin coincidencias</div>';
+    $$('.ac-item[data-i]', $('#notPacList')).forEach((el) => {
+      el.onmousedown = () => {
+        const p = hits[Number(el.dataset.i)];
+        $('#notPacTxt').value = `${p.Nombre} ${p.Apellidos}`;
+        $('#notPacList').classList.remove('open');
+        mostrar(p);
+      };
+    });
+  };
+  $('#notPacTxt').onfocus = () => { renderList($('#notPacTxt').value); $('#notPacList').classList.add('open'); };
+  $('#notPacTxt').oninput = (e) => { renderList(e.target.value); $('#notPacList').classList.add('open'); };
+  $('#notPacTxt').onblur = () => setTimeout(() => $('#notPacList') && $('#notPacList').classList.remove('open'), 150);
+};
+
+window.pdfNotas = async (id) => {
+  busy(true);
+  try { descargarBase64(await rpc('apiGenerarPdfNotas', S.token, id)); toast('PDF de Notas generado'); }
+  catch (e) { toast(e.message, 'err'); } finally { busy(false); }
 };
 
 const PREG_MED = [
