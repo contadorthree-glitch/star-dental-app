@@ -189,7 +189,9 @@ function entrarApp(p) {
   if ($('#busyImg') && $('#imgCarga')) $('#busyImg').src = $('#imgCarga').src;
   $('#sbName').textContent = S.user.nombre;
   $('#sbRole').textContent = S.user.rol;
-  $('#sbAv').textContent = (S.user.nombre || 'U').charAt(0).toUpperCase();
+  renderAvatar();
+  $('#sbAv').style.cursor = 'pointer'; $('#sbAv').onclick = modalPerfil;
+  $('.sb-uinfo').style.cursor = 'pointer'; $('.sb-uinfo').onclick = modalPerfil;
   if ($('#topDate')) $('#topDate').textContent = new Date().toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   $('#login').classList.add('hidden');
   $('#app').classList.remove('hidden');
@@ -197,6 +199,76 @@ function entrarApp(p) {
   iniciarNotifAgenda();
   irA('dashboard');
 }
+
+function renderAvatar() {
+  const f = S.user && S.user.perfil && S.user.perfil.foto;
+  $('#sbAv').innerHTML = f ? `<img src="${f}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc((S.user.nombre || 'U').charAt(0).toUpperCase());
+}
+
+window.modalPerfil = () => {
+  const pf = (S.user && S.user.perfil) || {};
+  abrirModal(`Mi Perfil · ${S.user.nombre}`, `
+    <form id="fPerf" class="grid g-2">
+      <div style="grid-column:1/-1;display:flex;align-items:center;gap:14px;background:var(--hueso);padding:12px 14px;border-radius:12px">
+        <img id="pfPrev" src="${pf.foto || ''}" class="${pf.foto ? '' : 'hidden'}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--cobre)">
+        <div>
+          <b style="font-size:13.5px;display:block;margin-bottom:4px">Foto de perfil</b>
+          <label class="btn btn-sm btn-soft" style="cursor:pointer"><span class="ms">photo_camera</span>Cambiar foto<input type="file" id="pfInp" accept="image/*" capture="user" class="hidden"></label>
+        </div>
+      </div>
+      <label class="fld"><span>Edad</span><input type="number" min="1" max="120" id="pfEdad" value="${esc(pf.edad || '')}"></label>
+      <label class="fld"><span>Cumpleaños</span><input type="date" id="pfCump" value="${esc(pf.cumple || '')}"></label>
+      <label class="fld" style="grid-column:1/-1"><span>Qué le gusta / Intereses</span><input id="pfGustos" value="${esc(pf.gustos || '')}" placeholder="Ej. Música, café, lectura…"></label>
+      <label class="fld" style="grid-column:1/-1"><span>Notas personales</span><textarea id="pfNotas" rows="2" placeholder="Información privada solo visible para ti">${esc(pf.notas || '')}</textarea></label>
+      <div style="grid-column:1/-1;display:flex;gap:8px">
+        <button type="button" class="btn btn-soft" onclick="modalEquipo()"><span class="ms">groups</span>Ver equipo</button>
+        <button class="btn btn-primary" style="flex:1" type="submit">Guardar mi perfil</button>
+      </div>
+    </form>`);
+  let foto = pf.foto || '';
+  $('#pfInp').onchange = (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement('canvas'); cv.width = 150; cv.height = 150;
+      const ctx = cv.getContext('2d'), s = Math.min(img.width, img.height);
+      ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 150, 150);
+      foto = cv.toDataURL('image/jpeg', 0.72);
+      $('#pfPrev').src = foto; $('#pfPrev').classList.remove('hidden');
+    };
+    img.src = URL.createObjectURL(f);
+  };
+  $('#fPerf').onsubmit = async (e) => {
+    e.preventDefault(); busy(true);
+    try {
+      const nuevo = { foto, edad: $('#pfEdad').value, cumple: $('#pfCump').value, gustos: $('#pfGustos').value, notas: $('#pfNotas').value };
+      S.user.perfil = await rpc('apiGuardarPerfil', S.token, nuevo);
+      renderAvatar(); cerrarModal(); toast('Perfil actualizado');
+    } catch (err) { toast(err.message, 'err'); } finally { busy(false); }
+  };
+};
+
+window.modalEquipo = async () => {
+  busy(true);
+  try {
+    const eq = await rpc('apiDirectorioEquipo', S.token);
+    const cards = eq.map((u) => {
+      const pf = u.perfil || {};
+      const av = pf.foto ? `<img src="${pf.foto}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--cobre)">`
+        : `<div class="av" style="width:52px;height:52px;font-size:18px">${esc((u.nombre || 'U').charAt(0).toUpperCase())}</div>`;
+      return `<div class="card" style="padding:14px;display:flex;gap:12px;align-items:flex-start;background:var(--hueso)">
+        ${av}
+        <div style="flex:1;min-width:0;font-size:12.5px">
+          <b style="font-size:14px;color:var(--navy)">${esc(u.nombre)}</b> <span class="bdg navy">${esc(u.rol)}</span>
+          <div style="color:var(--salvia);margin-top:4px">${pf.cumple ? `🎂 ${esc(pf.cumple)}` : ''} ${pf.edad ? `· ${esc(pf.edad)} años` : ''}</div>
+          ${pf.gustos ? `<div style="margin-top:4px"><b>Le gusta:</b> ${esc(pf.gustos)}</div>` : ''}
+          ${pf.notas ? `<div style="margin-top:2px;color:var(--muted)">${esc(pf.notas)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    abrirModal('Perfiles del equipo', `<div class="grid g-2">${cards}</div>`, '', true);
+  } catch (e) { toast(e.message, 'err'); } finally { busy(false); }
+};
 
 let _notifTimer = null, _citasHoy = [];
 const notifLeidas = () => { try { return JSON.parse(localStorage.getItem('sd_notif_leidas') || '[]'); } catch (e) { return []; } };
@@ -607,6 +679,29 @@ window.modalPaciente = (id) => {
   };
 };
 
+
+window.modalEquipo = async () => {
+  busy(true);
+  try {
+    const eq = await rpc('apiDirectorioEquipo', S.token);
+    const cards = eq.map((u) => {
+      const pf = u.perfil || {};
+      const av = pf.foto ? `<img src="${pf.foto}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--cobre)">`
+        : `<div class="av" style="width:52px;height:52px;font-size:18px">${esc((u.nombre || 'U').charAt(0).toUpperCase())}</div>`;
+      return `<div class="card" style="padding:14px;display:flex;gap:12px;align-items:flex-start;background:var(--hueso)">
+        ${av}
+        <div style="flex:1;min-width:0;font-size:12.5px">
+          <b style="font-size:14px;color:var(--navy)">${esc(u.nombre)}</b> <span class="bdg navy">${esc(u.rol)}</span>
+          <div style="color:var(--salvia);margin-top:4px">${pf.cumple ? `🎂 ${esc(pf.cumple)}` : ''} ${pf.edad ? `· ${esc(pf.edad)} años` : ''}</div>
+          ${pf.gustos ? `<div style="margin-top:4px"><b>Le gusta:</b> ${esc(pf.gustos)}</div>` : ''}
+          ${pf.notas ? `<div style="margin-top:2px;color:var(--muted)">${esc(pf.notas)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    abrirModal('Perfiles del equipo', `<div class="grid g-2">${cards}</div>`, '', true);
+  } catch (e) { toast(e.message, 'err'); } finally { busy(false); }
+};
+
 window.modalConsentimiento = (p, quest = {}) => {
   const nombre = `${p.Nombre || ''} ${p.Apellidos || ''}`.trim();
   abrirModal('Consentimiento Informado', `
@@ -668,6 +763,29 @@ window.modalConsentimiento = (p, quest = {}) => {
       cerrarModal(); VISTAS.expediente();
     } catch (err) { toast(err.message, 'err'); } finally { busy(false); }
   };
+};
+
+
+window.modalEquipo = async () => {
+  busy(true);
+  try {
+    const eq = await rpc('apiDirectorioEquipo', S.token);
+    const cards = eq.map((u) => {
+      const pf = u.perfil || {};
+      const av = pf.foto ? `<img src="${pf.foto}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--cobre)">`
+        : `<div class="av" style="width:52px;height:52px;font-size:18px">${esc((u.nombre || 'U').charAt(0).toUpperCase())}</div>`;
+      return `<div class="card" style="padding:14px;display:flex;gap:12px;align-items:flex-start;background:var(--hueso)">
+        ${av}
+        <div style="flex:1;min-width:0;font-size:12.5px">
+          <b style="font-size:14px;color:var(--navy)">${esc(u.nombre)}</b> <span class="bdg navy">${esc(u.rol)}</span>
+          <div style="color:var(--salvia);margin-top:4px">${pf.cumple ? `🎂 ${esc(pf.cumple)}` : ''} ${pf.edad ? `· ${esc(pf.edad)} años` : ''}</div>
+          ${pf.gustos ? `<div style="margin-top:4px"><b>Le gusta:</b> ${esc(pf.gustos)}</div>` : ''}
+          ${pf.notas ? `<div style="margin-top:2px;color:var(--muted)">${esc(pf.notas)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    abrirModal('Perfiles del equipo', `<div class="grid g-2">${cards}</div>`, '', true);
+  } catch (e) { toast(e.message, 'err'); } finally { busy(false); }
 };
 
 window.verPdfExpediente = async (id) => {
@@ -754,6 +872,29 @@ window.modalAtencion = (idPac) => {
       toast('Atención registrada'); verFicha(idPac);
     } catch (err) { toast(err.message, 'err'); } finally { busy(false); }
   };
+};
+
+
+window.modalEquipo = async () => {
+  busy(true);
+  try {
+    const eq = await rpc('apiDirectorioEquipo', S.token);
+    const cards = eq.map((u) => {
+      const pf = u.perfil || {};
+      const av = pf.foto ? `<img src="${pf.foto}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--cobre)">`
+        : `<div class="av" style="width:52px;height:52px;font-size:18px">${esc((u.nombre || 'U').charAt(0).toUpperCase())}</div>`;
+      return `<div class="card" style="padding:14px;display:flex;gap:12px;align-items:flex-start;background:var(--hueso)">
+        ${av}
+        <div style="flex:1;min-width:0;font-size:12.5px">
+          <b style="font-size:14px;color:var(--navy)">${esc(u.nombre)}</b> <span class="bdg navy">${esc(u.rol)}</span>
+          <div style="color:var(--salvia);margin-top:4px">${pf.cumple ? `🎂 ${esc(pf.cumple)}` : ''} ${pf.edad ? `· ${esc(pf.edad)} años` : ''}</div>
+          ${pf.gustos ? `<div style="margin-top:4px"><b>Le gusta:</b> ${esc(pf.gustos)}</div>` : ''}
+          ${pf.notas ? `<div style="margin-top:2px;color:var(--muted)">${esc(pf.notas)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    abrirModal('Perfiles del equipo', `<div class="grid g-2">${cards}</div>`, '', true);
+  } catch (e) { toast(e.message, 'err'); } finally { busy(false); }
 };
 
 /* ==================== AGENDA ==================== */
@@ -903,6 +1044,29 @@ window.modalCita = () => {
   };
 };
 
+
+window.modalEquipo = async () => {
+  busy(true);
+  try {
+    const eq = await rpc('apiDirectorioEquipo', S.token);
+    const cards = eq.map((u) => {
+      const pf = u.perfil || {};
+      const av = pf.foto ? `<img src="${pf.foto}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--cobre)">`
+        : `<div class="av" style="width:52px;height:52px;font-size:18px">${esc((u.nombre || 'U').charAt(0).toUpperCase())}</div>`;
+      return `<div class="card" style="padding:14px;display:flex;gap:12px;align-items:flex-start;background:var(--hueso)">
+        ${av}
+        <div style="flex:1;min-width:0;font-size:12.5px">
+          <b style="font-size:14px;color:var(--navy)">${esc(u.nombre)}</b> <span class="bdg navy">${esc(u.rol)}</span>
+          <div style="color:var(--salvia);margin-top:4px">${pf.cumple ? `🎂 ${esc(pf.cumple)}` : ''} ${pf.edad ? `· ${esc(pf.edad)} años` : ''}</div>
+          ${pf.gustos ? `<div style="margin-top:4px"><b>Le gusta:</b> ${esc(pf.gustos)}</div>` : ''}
+          ${pf.notas ? `<div style="margin-top:2px;color:var(--muted)">${esc(pf.notas)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    abrirModal('Perfiles del equipo', `<div class="grid g-2">${cards}</div>`, '', true);
+  } catch (e) { toast(e.message, 'err'); } finally { busy(false); }
+};
+
 window.modalReprogramar = (id) => {
   const { citas, profs } = window._ag;
   const c = citas.find((x) => x.ID_Cita === id); if (!c) return;
@@ -926,6 +1090,29 @@ window.modalReprogramar = (id) => {
   };
 };
 
+
+window.modalEquipo = async () => {
+  busy(true);
+  try {
+    const eq = await rpc('apiDirectorioEquipo', S.token);
+    const cards = eq.map((u) => {
+      const pf = u.perfil || {};
+      const av = pf.foto ? `<img src="${pf.foto}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--cobre)">`
+        : `<div class="av" style="width:52px;height:52px;font-size:18px">${esc((u.nombre || 'U').charAt(0).toUpperCase())}</div>`;
+      return `<div class="card" style="padding:14px;display:flex;gap:12px;align-items:flex-start;background:var(--hueso)">
+        ${av}
+        <div style="flex:1;min-width:0;font-size:12.5px">
+          <b style="font-size:14px;color:var(--navy)">${esc(u.nombre)}</b> <span class="bdg navy">${esc(u.rol)}</span>
+          <div style="color:var(--salvia);margin-top:4px">${pf.cumple ? `🎂 ${esc(pf.cumple)}` : ''} ${pf.edad ? `· ${esc(pf.edad)} años` : ''}</div>
+          ${pf.gustos ? `<div style="margin-top:4px"><b>Le gusta:</b> ${esc(pf.gustos)}</div>` : ''}
+          ${pf.notas ? `<div style="margin-top:2px;color:var(--muted)">${esc(pf.notas)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    abrirModal('Perfiles del equipo', `<div class="grid g-2">${cards}</div>`, '', true);
+  } catch (e) { toast(e.message, 'err'); } finally { busy(false); }
+};
+
 window.cancelarCita = (id) => {
   abrirModal('Cancelar cita', `
     <form id="fCan">
@@ -940,6 +1127,29 @@ window.cancelarCita = (id) => {
     try { await rpc('apiDesactivar', S.token, 'Citas', id, $('#canMot').value.trim()); cerrarModal(); toast('Cita cancelada'); VISTAS.agenda(); }
     catch (err) { toast(err.message, 'err'); } finally { busy(false); }
   };
+};
+
+
+window.modalEquipo = async () => {
+  busy(true);
+  try {
+    const eq = await rpc('apiDirectorioEquipo', S.token);
+    const cards = eq.map((u) => {
+      const pf = u.perfil || {};
+      const av = pf.foto ? `<img src="${pf.foto}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--cobre)">`
+        : `<div class="av" style="width:52px;height:52px;font-size:18px">${esc((u.nombre || 'U').charAt(0).toUpperCase())}</div>`;
+      return `<div class="card" style="padding:14px;display:flex;gap:12px;align-items:flex-start;background:var(--hueso)">
+        ${av}
+        <div style="flex:1;min-width:0;font-size:12.5px">
+          <b style="font-size:14px;color:var(--navy)">${esc(u.nombre)}</b> <span class="bdg navy">${esc(u.rol)}</span>
+          <div style="color:var(--salvia);margin-top:4px">${pf.cumple ? `🎂 ${esc(pf.cumple)}` : ''} ${pf.edad ? `· ${esc(pf.edad)} años` : ''}</div>
+          ${pf.gustos ? `<div style="margin-top:4px"><b>Le gusta:</b> ${esc(pf.gustos)}</div>` : ''}
+          ${pf.notas ? `<div style="margin-top:2px;color:var(--muted)">${esc(pf.notas)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    abrirModal('Perfiles del equipo', `<div class="grid g-2">${cards}</div>`, '', true);
+  } catch (e) { toast(e.message, 'err'); } finally { busy(false); }
 };
 
 /* ==================== COTIZACIONES ==================== */
@@ -1078,6 +1288,29 @@ window.modalCotizacion = async () => {
   };
 };
 
+
+window.modalEquipo = async () => {
+  busy(true);
+  try {
+    const eq = await rpc('apiDirectorioEquipo', S.token);
+    const cards = eq.map((u) => {
+      const pf = u.perfil || {};
+      const av = pf.foto ? `<img src="${pf.foto}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--cobre)">`
+        : `<div class="av" style="width:52px;height:52px;font-size:18px">${esc((u.nombre || 'U').charAt(0).toUpperCase())}</div>`;
+      return `<div class="card" style="padding:14px;display:flex;gap:12px;align-items:flex-start;background:var(--hueso)">
+        ${av}
+        <div style="flex:1;min-width:0;font-size:12.5px">
+          <b style="font-size:14px;color:var(--navy)">${esc(u.nombre)}</b> <span class="bdg navy">${esc(u.rol)}</span>
+          <div style="color:var(--salvia);margin-top:4px">${pf.cumple ? `🎂 ${esc(pf.cumple)}` : ''} ${pf.edad ? `· ${esc(pf.edad)} años` : ''}</div>
+          ${pf.gustos ? `<div style="margin-top:4px"><b>Le gusta:</b> ${esc(pf.gustos)}</div>` : ''}
+          ${pf.notas ? `<div style="margin-top:2px;color:var(--muted)">${esc(pf.notas)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    abrirModal('Perfiles del equipo', `<div class="grid g-2">${cards}</div>`, '', true);
+  } catch (e) { toast(e.message, 'err'); } finally { busy(false); }
+};
+
 /* ==================== CONSULTA ==================== */
 VISTAS.consulta = async () => {
   const [rows, corte, pacs, srvs] = await Promise.all([
@@ -1141,6 +1374,29 @@ window.modalCompletarPago = (id) => {
       cerrarModal(); toast(nuevoSaldo <= 0 ? 'Pago liquidado' : 'Abono registrado'); VISTAS.consulta();
     } catch (err) { toast(err.message, 'err'); } finally { busy(false); }
   };
+};
+
+
+window.modalEquipo = async () => {
+  busy(true);
+  try {
+    const eq = await rpc('apiDirectorioEquipo', S.token);
+    const cards = eq.map((u) => {
+      const pf = u.perfil || {};
+      const av = pf.foto ? `<img src="${pf.foto}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--cobre)">`
+        : `<div class="av" style="width:52px;height:52px;font-size:18px">${esc((u.nombre || 'U').charAt(0).toUpperCase())}</div>`;
+      return `<div class="card" style="padding:14px;display:flex;gap:12px;align-items:flex-start;background:var(--hueso)">
+        ${av}
+        <div style="flex:1;min-width:0;font-size:12.5px">
+          <b style="font-size:14px;color:var(--navy)">${esc(u.nombre)}</b> <span class="bdg navy">${esc(u.rol)}</span>
+          <div style="color:var(--salvia);margin-top:4px">${pf.cumple ? `🎂 ${esc(pf.cumple)}` : ''} ${pf.edad ? `· ${esc(pf.edad)} años` : ''}</div>
+          ${pf.gustos ? `<div style="margin-top:4px"><b>Le gusta:</b> ${esc(pf.gustos)}</div>` : ''}
+          ${pf.notas ? `<div style="margin-top:2px;color:var(--muted)">${esc(pf.notas)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    abrirModal('Perfiles del equipo', `<div class="grid g-2">${cards}</div>`, '', true);
+  } catch (e) { toast(e.message, 'err'); } finally { busy(false); }
 };
 
 window.modalConsulta = () => {
@@ -1235,6 +1491,29 @@ window.modalConsulta = () => {
   };
 };
 
+
+window.modalEquipo = async () => {
+  busy(true);
+  try {
+    const eq = await rpc('apiDirectorioEquipo', S.token);
+    const cards = eq.map((u) => {
+      const pf = u.perfil || {};
+      const av = pf.foto ? `<img src="${pf.foto}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--cobre)">`
+        : `<div class="av" style="width:52px;height:52px;font-size:18px">${esc((u.nombre || 'U').charAt(0).toUpperCase())}</div>`;
+      return `<div class="card" style="padding:14px;display:flex;gap:12px;align-items:flex-start;background:var(--hueso)">
+        ${av}
+        <div style="flex:1;min-width:0;font-size:12.5px">
+          <b style="font-size:14px;color:var(--navy)">${esc(u.nombre)}</b> <span class="bdg navy">${esc(u.rol)}</span>
+          <div style="color:var(--salvia);margin-top:4px">${pf.cumple ? `🎂 ${esc(pf.cumple)}` : ''} ${pf.edad ? `· ${esc(pf.edad)} años` : ''}</div>
+          ${pf.gustos ? `<div style="margin-top:4px"><b>Le gusta:</b> ${esc(pf.gustos)}</div>` : ''}
+          ${pf.notas ? `<div style="margin-top:2px;color:var(--muted)">${esc(pf.notas)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    abrirModal('Perfiles del equipo', `<div class="grid g-2">${cards}</div>`, '', true);
+  } catch (e) { toast(e.message, 'err'); } finally { busy(false); }
+};
+
 /* ==================== PRECIOS, PROMOCIONES, GASTOS, COSTOS ==================== */
 VISTAS.precios = async () => {
   const rows = await rpc('apiListar', S.token, 'Precios', {});
@@ -1258,6 +1537,29 @@ window.modalPrecio = () => {
     try { await rpc('apiGuardar', S.token, 'Precios', Object.fromEntries(new FormData(e.target))); cerrarModal(); toast('Servicio guardado'); VISTAS.precios(); }
     catch (err) { toast(err.message, 'err'); } finally { busy(false); }
   };
+};
+
+
+window.modalEquipo = async () => {
+  busy(true);
+  try {
+    const eq = await rpc('apiDirectorioEquipo', S.token);
+    const cards = eq.map((u) => {
+      const pf = u.perfil || {};
+      const av = pf.foto ? `<img src="${pf.foto}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--cobre)">`
+        : `<div class="av" style="width:52px;height:52px;font-size:18px">${esc((u.nombre || 'U').charAt(0).toUpperCase())}</div>`;
+      return `<div class="card" style="padding:14px;display:flex;gap:12px;align-items:flex-start;background:var(--hueso)">
+        ${av}
+        <div style="flex:1;min-width:0;font-size:12.5px">
+          <b style="font-size:14px;color:var(--navy)">${esc(u.nombre)}</b> <span class="bdg navy">${esc(u.rol)}</span>
+          <div style="color:var(--salvia);margin-top:4px">${pf.cumple ? `🎂 ${esc(pf.cumple)}` : ''} ${pf.edad ? `· ${esc(pf.edad)} años` : ''}</div>
+          ${pf.gustos ? `<div style="margin-top:4px"><b>Le gusta:</b> ${esc(pf.gustos)}</div>` : ''}
+          ${pf.notas ? `<div style="margin-top:2px;color:var(--muted)">${esc(pf.notas)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    abrirModal('Perfiles del equipo', `<div class="grid g-2">${cards}</div>`, '', true);
+  } catch (e) { toast(e.message, 'err'); } finally { busy(false); }
 };
 
 VISTAS.promociones = async () => {
@@ -1315,6 +1617,29 @@ window.modalPromo = (id) => {
   };
 };
 
+
+window.modalEquipo = async () => {
+  busy(true);
+  try {
+    const eq = await rpc('apiDirectorioEquipo', S.token);
+    const cards = eq.map((u) => {
+      const pf = u.perfil || {};
+      const av = pf.foto ? `<img src="${pf.foto}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--cobre)">`
+        : `<div class="av" style="width:52px;height:52px;font-size:18px">${esc((u.nombre || 'U').charAt(0).toUpperCase())}</div>`;
+      return `<div class="card" style="padding:14px;display:flex;gap:12px;align-items:flex-start;background:var(--hueso)">
+        ${av}
+        <div style="flex:1;min-width:0;font-size:12.5px">
+          <b style="font-size:14px;color:var(--navy)">${esc(u.nombre)}</b> <span class="bdg navy">${esc(u.rol)}</span>
+          <div style="color:var(--salvia);margin-top:4px">${pf.cumple ? `🎂 ${esc(pf.cumple)}` : ''} ${pf.edad ? `· ${esc(pf.edad)} años` : ''}</div>
+          ${pf.gustos ? `<div style="margin-top:4px"><b>Le gusta:</b> ${esc(pf.gustos)}</div>` : ''}
+          ${pf.notas ? `<div style="margin-top:2px;color:var(--muted)">${esc(pf.notas)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    abrirModal('Perfiles del equipo', `<div class="grid g-2">${cards}</div>`, '', true);
+  } catch (e) { toast(e.message, 'err'); } finally { busy(false); }
+};
+
 VISTAS.gastos = async () => {
   const rows = await rpc('apiListar', S.token, 'Gastos', {});
   $('#view').innerHTML = `
@@ -1338,6 +1663,29 @@ window.modalGasto = () => {
     try { await rpc('apiGuardar', S.token, 'Gastos', Object.fromEntries(new FormData(e.target))); cerrarModal(); toast('Gasto registrado'); VISTAS.gastos(); }
     catch (err) { toast(err.message, 'err'); } finally { busy(false); }
   };
+};
+
+
+window.modalEquipo = async () => {
+  busy(true);
+  try {
+    const eq = await rpc('apiDirectorioEquipo', S.token);
+    const cards = eq.map((u) => {
+      const pf = u.perfil || {};
+      const av = pf.foto ? `<img src="${pf.foto}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--cobre)">`
+        : `<div class="av" style="width:52px;height:52px;font-size:18px">${esc((u.nombre || 'U').charAt(0).toUpperCase())}</div>`;
+      return `<div class="card" style="padding:14px;display:flex;gap:12px;align-items:flex-start;background:var(--hueso)">
+        ${av}
+        <div style="flex:1;min-width:0;font-size:12.5px">
+          <b style="font-size:14px;color:var(--navy)">${esc(u.nombre)}</b> <span class="bdg navy">${esc(u.rol)}</span>
+          <div style="color:var(--salvia);margin-top:4px">${pf.cumple ? `🎂 ${esc(pf.cumple)}` : ''} ${pf.edad ? `· ${esc(pf.edad)} años` : ''}</div>
+          ${pf.gustos ? `<div style="margin-top:4px"><b>Le gusta:</b> ${esc(pf.gustos)}</div>` : ''}
+          ${pf.notas ? `<div style="margin-top:2px;color:var(--muted)">${esc(pf.notas)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    abrirModal('Perfiles del equipo', `<div class="grid g-2">${cards}</div>`, '', true);
+  } catch (e) { toast(e.message, 'err'); } finally { busy(false); }
 };
 
 VISTAS.costos = async () => {
@@ -1399,6 +1747,29 @@ window.modalUsuario = () => {
       cerrarModal(); toast('Usuario creado'); VISTAS.admin();
     } catch (err) { toast(err.message, 'err'); } finally { busy(false); }
   };
+};
+
+
+window.modalEquipo = async () => {
+  busy(true);
+  try {
+    const eq = await rpc('apiDirectorioEquipo', S.token);
+    const cards = eq.map((u) => {
+      const pf = u.perfil || {};
+      const av = pf.foto ? `<img src="${pf.foto}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--cobre)">`
+        : `<div class="av" style="width:52px;height:52px;font-size:18px">${esc((u.nombre || 'U').charAt(0).toUpperCase())}</div>`;
+      return `<div class="card" style="padding:14px;display:flex;gap:12px;align-items:flex-start;background:var(--hueso)">
+        ${av}
+        <div style="flex:1;min-width:0;font-size:12.5px">
+          <b style="font-size:14px;color:var(--navy)">${esc(u.nombre)}</b> <span class="bdg navy">${esc(u.rol)}</span>
+          <div style="color:var(--salvia);margin-top:4px">${pf.cumple ? `🎂 ${esc(pf.cumple)}` : ''} ${pf.edad ? `· ${esc(pf.edad)} años` : ''}</div>
+          ${pf.gustos ? `<div style="margin-top:4px"><b>Le gusta:</b> ${esc(pf.gustos)}</div>` : ''}
+          ${pf.notas ? `<div style="margin-top:2px;color:var(--muted)">${esc(pf.notas)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    abrirModal('Perfiles del equipo', `<div class="grid g-2">${cards}</div>`, '', true);
+  } catch (e) { toast(e.message, 'err'); } finally { busy(false); }
 };
 
 /* ==================== CONTABILIDAD Y FINANZAS ==================== */
