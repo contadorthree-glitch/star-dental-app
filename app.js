@@ -403,7 +403,9 @@ VISTAS.expediente = async () => {
   const render = (q = '') => {
     const f = rows.filter((r) => `${r.ID_Paciente} ${r.Nombre} ${r.Apellidos} ${r.Telefono}`.toLowerCase().includes(q.toLowerCase()));
     $('#expTbl').innerHTML = tabla([
-      { t: 'ID', k: 'ID_Paciente' }, { t: 'Paciente', html: (r) => `<b>${esc(r.Nombre)} ${esc(r.Apellidos)}</b>` },
+      { t: 'ID', k: 'ID_Paciente' },
+      { t: 'Foto', html: (r) => { let f = ''; try { f = JSON.parse(r.Cuestionario_Medico || '{}').foto || ''; } catch (e) { } return f ? `<img src="${f}" onclick="verFotoPac('${r.ID_Paciente}')" style="width:34px;height:34px;border-radius:50%;object-fit:cover;cursor:pointer;border:1.5px solid var(--cobre)">` : '<div class="av" style="width:34px;height:34px;font-size:12px;background:var(--arena);color:var(--navy)">' + esc((r.Nombre || 'P').charAt(0)) + '</div>'; } },
+      { t: 'Paciente', html: (r) => `<b>${esc(r.Nombre)} ${esc(r.Apellidos)}</b>` },
       { t: 'Teléfono', k: 'Telefono' }, { t: 'Correo', k: 'Correo' }, { t: 'Estatus', html: (r) => badge(r.Estatus) },
       { t: '', cls: 'acts', html: (r) => `<button class="btn btn-sm btn-soft" onclick="verPdfExpediente('${r.ID_Paciente}')">Ver</button><button class="btn btn-sm btn-cobre" onclick="pdfExpediente('${r.ID_Paciente}')">PDF</button>` }
     ], f);
@@ -421,6 +423,12 @@ VISTAS.expediente = async () => {
   if ($('#btnExpPac')) $('#btnExpPac').onclick = () => exportarCSV('Pacientes', ['ID_Paciente', 'Nombre', 'Apellidos', 'Telefono', 'Correo', 'Estatus'], rows);
   render();
   window._pacs = rows;
+};
+
+window.verFotoPac = (id) => {
+  const p = (window._pacs || []).find((x) => x.ID_Paciente === id); if (!p) return;
+  let f = ''; try { f = JSON.parse(p.Cuestionario_Medico || '{}').foto || ''; } catch (e) { }
+  if (f) abrirModal(`${p.Nombre} ${p.Apellidos}`, `<div style="text-align:center"><img src="${f}" style="max-width:100%;max-height:70vh;border-radius:14px"></div>`);
 };
 
 /* ==================== NOTAS DE EVOLUCIÓN ==================== */
@@ -510,6 +518,13 @@ window.modalPaciente = (id) => {
 
   abrirModal(id ? 'Editar paciente' : 'Nuevo paciente', `
       <form id="fPac" class="grid g-2">
+        <div style="grid-column:1/-1;display:flex;align-items:center;gap:14px;background:var(--hueso);padding:10px 14px;border-radius:12px">
+          <img id="pFotoPrev" src="${cm.foto || ''}" class="${cm.foto ? '' : 'hidden'}" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid var(--cobre)">
+          <div style="flex:1">
+            <b style="font-size:13px;display:block;margin-bottom:4px">Foto del paciente</b>
+            <label class="btn btn-sm btn-soft" style="cursor:pointer"><span class="ms">photo_camera</span>Tomar / Subir foto<input type="file" id="pFotoInp" accept="image/*" capture="user" class="hidden"></label>
+          </div>
+        </div>
         <label class="fld"><span>Nombre *</span><input name="Nombre" value="${esc(p.Nombre)}" required></label>
         <label class="fld"><span>Apellidos *</span><input name="Apellidos" value="${esc(p.Apellidos)}" required></label>
         <label class="fld"><span>Fecha</span><input type="date" name="Fecha_Registro" value="${esc(p.Fecha_Registro || hoy())}"></label>
@@ -549,6 +564,20 @@ window.modalPaciente = (id) => {
         <div style="grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px"><button class="btn btn-primary btn-block" type="submit">Guardar</button></div>
       </form>`, '', true);
 
+  let fotoB64 = cm.foto || '';
+  $('#pFotoInp').onchange = (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement('canvas'); cv.width = 180; cv.height = 180;
+      const ctx = cv.getContext('2d'), s = Math.min(img.width, img.height);
+      ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 180, 180);
+      fotoB64 = cv.toDataURL('image/jpeg', 0.72);
+      $('#pFotoPrev').src = fotoB64; $('#pFotoPrev').classList.remove('hidden');
+    };
+    img.src = URL.createObjectURL(f);
+  };
+
   $('#pNac').onchange = (e) => {
     const v = e.target.value; if (!v) return;
     const nac = new Date(v), h = new Date();
@@ -562,6 +591,7 @@ window.modalPaciente = (id) => {
     try {
       const raw = Object.fromEntries(new FormData(e.target));
       const quest = {
+        foto: fotoB64,
         cond: raw.cm_cond || '', meds: raw.cm_meds || '', emb: raw.cm_emb || '', meses: raw.cm_meses || '',
         motivo: raw.cm_motivo || '', ult: raw.cm_ult || '', ult_f: raw.cm_ult_f || '', cep: raw.cm_cep || ''
       };
