@@ -1969,22 +1969,36 @@ window.modalReceta = async () => {
   $('#recPacTxt').oninput = (e) => { $('#recPac').value = ''; renderPacs(e.target.value); $('#recPacList').classList.add('open'); };
   $('#recPacTxt').onblur = () => setTimeout(() => $('#recPacList') && $('#recPacList').classList.remove('open'), 150);
 
+  const parseOpciones = (conc) => {
+    const m = String(conc || '').match(/\s+(mg|%|UI\/ml)\b/i);
+    const unit = m ? ' ' + m[1] : '';
+    const parts = String(conc || '').split(/\s*(?:,|;|\by\b)\s*/i).map((s) => s.trim()).filter(Boolean);
+    return parts.length > 1 ? parts.map((p) => (/(mg|ml|%|UI)/i.test(p) ? p : p + unit)) : [conc];
+  };
+
   const meds = [];
   const renderMeds = () => {
-    $('#recItems').innerHTML = meds.map((m, i) => `
+    $('#recItems').innerHTML = meds.map((m, i) => {
+      const opts = m.opciones || [m.concentracion];
+      const concFld = opts.length > 1
+        ? `<label class="fld" style="margin-bottom:6px"><span>Gramaje / Concentración</span><select onchange="window._updRec(${i},'concentracion',this.value)">${opts.map((o) => `<option ${m.concentracion === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`
+        : `<label class="fld" style="margin-bottom:6px"><span>Gramaje / Concentración</span><input value="${esc(m.concentracion)}" oninput="window._updRec(${i},'concentracion',this.value)"></label>`;
+      return `
       <div class="card" style="padding:10px;background:var(--hueso)">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-          <b>${i + 1}. ${esc(m.medicamento)} (${esc(m.forma)} · ${esc(m.concentracion)})</b>
+          <b>${i + 1}. ${esc(m.medicamento)} (${esc(m.forma)})</b>
           <button type="button" class="btn btn-sm btn-danger" onclick="window._delRec(${i})">Quitar</button>
         </div>
         <div class="grid g-2">
+          ${concFld}
           <label class="fld" style="margin-bottom:6px"><span>Dosis</span><input value="${esc(m.dosis)}" oninput="window._updRec(${i},'dosis',this.value)" placeholder="Ej. 1 tableta / 5 ml"></label>
           <label class="fld" style="margin-bottom:6px"><span>Vía</span><input value="${esc(m.via)}" oninput="window._updRec(${i},'via',this.value)"></label>
           <label class="fld" style="margin-bottom:6px"><span>Cada cuánto se toma</span><input value="${esc(m.frecuencia)}" oninput="window._updRec(${i},'frecuencia',this.value)" placeholder="Ej. Cada 8 horas"></label>
           <label class="fld" style="margin-bottom:6px"><span>Cuánto tiempo</span><input value="${esc(m.duracion)}" oninput="window._updRec(${i},'duracion',this.value)" placeholder="Ej. Por 5 días"></label>
-          <label class="fld" style="grid-column:1/-1;margin-bottom:0"><span>Indicaciones</span><input value="${esc(m.indicaciones)}" oninput="window._updRec(${i},'indicaciones',this.value)" placeholder="Ej. Tomar después de los alimentos"></label>
+          <label class="fld" style="margin-bottom:6px"><span>Indicaciones</span><input value="${esc(m.indicaciones)}" oninput="window._updRec(${i},'indicaciones',this.value)" placeholder="Ej. Tomar después de los alimentos"></label>
         </div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
   };
   window._delRec = (i) => { meds.splice(i, 1); renderMeds(); };
   window._updRec = (i, k, v) => { meds[i][k] = v; };
@@ -2005,7 +2019,8 @@ window.modalReceta = async () => {
     $$('.ac-item[data-c]', $('#recMedList')).forEach((el) => {
       el.onmousedown = () => {
         const x = CAT_MEDS[Number(el.dataset.c)].m[Number(el.dataset.m)];
-        meds.push({ medicamento: x.n, forma: x.f, concentracion: x.c, via: x.v, dosis: '', frecuencia: '', duracion: '', indicaciones: '' });
+        const opts = parseOpciones(x.c);
+        meds.push({ medicamento: x.n, forma: x.f, concentracion: opts[0], opciones: opts, via: x.v, dosis: '', frecuencia: '', duracion: '', indicaciones: '' });
         $('#recMedTxt').value = ''; $('#recMedList').classList.remove('open');
         renderMeds();
       };
