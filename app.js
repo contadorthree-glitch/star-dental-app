@@ -405,10 +405,7 @@ VISTAS.expediente = async () => {
     $('#expTbl').innerHTML = tabla([
       { t: 'ID', k: 'ID_Paciente' }, { t: 'Paciente', html: (r) => `<b>${esc(r.Nombre)} ${esc(r.Apellidos)}</b>` },
       { t: 'Teléfono', k: 'Telefono' }, { t: 'Correo', k: 'Correo' }, { t: 'Estatus', html: (r) => badge(r.Estatus) },
-      {
-        t: '', cls: 'acts', html: (r) => `<button class="btn btn-sm btn-cobre" onclick="pdfExpediente('${r.ID_Paciente}')">PDF</button>` +
-          (puede('Expediente', 2) ? `<button class="btn btn-sm btn-ghost" onclick="modalPaciente('${r.ID_Paciente}')">Editar</button>` : '')
-      }
+      { t: '', cls: 'acts', html: (r) => `<button class="btn btn-sm btn-soft" onclick="verPdfExpediente('${r.ID_Paciente}')">Ver</button><button class="btn btn-sm btn-cobre" onclick="pdfExpediente('${r.ID_Paciente}')">PDF</button>` }
     ], f);
   };
   $('#view').innerHTML = `
@@ -641,6 +638,17 @@ window.modalConsentimiento = (p, quest = {}) => {
       cerrarModal(); VISTAS.expediente();
     } catch (err) { toast(err.message, 'err'); } finally { busy(false); }
   };
+};
+
+window.verPdfExpediente = async (id) => {
+  busy(true);
+  try {
+    const info = await rpc('apiGenerarPdfExpediente', S.token, id);
+    const bin = atob(info.base64), arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([arr], { type: 'application/pdf' }));
+    abrirModal(info.nombre, `<iframe src="${url}" style="width:100%;height:72vh;border:0;border-radius:10px"></iframe>`, '', true);
+  } catch (e) { toast(e.message, 'err'); } finally { busy(false); }
 };
 
 window.pdfExpediente = async (id) => {
