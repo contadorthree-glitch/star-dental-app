@@ -79,6 +79,35 @@ function abrirModal(titulo, html, botones = '', lg = false) {
       </div>`;
   $('#mClose').onclick = cerrarModal;
   $('#mBg').onclick = (e) => { if (e.target.id === 'mBg') cerrarModal(); };
+  mejorarFechas($('#mBd'));
+}
+
+function mejorarFechas(root = document) {
+  $$('input[type="date"]', root).forEach((inp) => {
+    if (inp.dataset.df) return;
+    inp.dataset.df = '1';
+    inp.type = 'text';
+    inp.placeholder = 'AAAA-MM-DD o DD/MM/AAAA';
+    const wrap = document.createElement('div');
+    wrap.className = 'inp-ic';
+    inp.parentNode.insertBefore(wrap, inp);
+    wrap.appendChild(inp);
+    inp.style.paddingLeft = '12px'; inp.style.paddingRight = '36px';
+    const pik = document.createElement('input');
+    pik.type = 'date'; pik.value = inp.value; pik.tabIndex = -1;
+    pik.style.cssText = 'position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;right:8px';
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'ic-btn sm'; btn.tabIndex = -1; btn.title = 'Elegir en calendario';
+    btn.innerHTML = '<span class="ms" style="font-size:18px;color:var(--cobre)">calendar_month</span>';
+    btn.onclick = () => { if (pik.showPicker) pik.showPicker(); else pik.click(); };
+    pik.onchange = () => { inp.value = pik.value; inp.dispatchEvent(new Event('change', { bubbles: true })); };
+    inp.addEventListener('blur', () => {
+      const m = inp.value.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (m) { inp.value = `${m[3]}-${m[2]}-${m[1]}`; inp.dispatchEvent(new Event('change', { bubbles: true })); }
+      if (/^\d{4}-\d{2}-\d{2}$/.test(inp.value)) pik.value = inp.value;
+    });
+    wrap.appendChild(pik); wrap.appendChild(btn);
+  });
 }
 function cerrarModal() { $('#modalRoot').innerHTML = ''; }
 
