@@ -1437,7 +1437,7 @@ window.modalConsulta = () => {
         <label class="fld"><span>Forma de pago</span><select name="Forma_Pago"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta de débito</option><option>Tarjeta de crédito</option></select></label>
         <label class="fld" style="grid-column:1/-1"><span>Paciente *</span>
           <div class="ac-wrap">
-            <input id="conPacTxt" placeholder="Escribe nombre, teléfono o ID…" autocomplete="off" required>
+            <input name="Paciente" id="conPacTxt" placeholder="Escribe nombre, teléfono o ID (o paciente nuevo)…" autocomplete="off" required>
             <input type="hidden" name="ID_Paciente" id="conPac">
             <div class="ac-list" id="conPacList"></div>
           </div>
@@ -1512,7 +1512,7 @@ window.modalConsulta = () => {
 
   $('#fCon').onsubmit = async (e) => {
     e.preventDefault();
-    if (!$('#conPac').value) { toast('Selecciona un paciente de la lista.', 'err'); $('#conPacTxt').focus(); return; }
+    if (!$('#conPacTxt').value.trim()) { toast('Captura el nombre del paciente.', 'err'); $('#conPacTxt').focus(); return; }
     busy(true);
     try {
       await rpc('apiGuardar', S.token, 'Consultas', Object.fromEntries(new FormData(e.target)));
