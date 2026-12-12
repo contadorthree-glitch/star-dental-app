@@ -508,7 +508,10 @@ VISTAS.expediente = async () => {
       { t: 'ID', k: 'ID_Paciente' },
       { t: 'Foto', html: (r) => { let f = ''; try { f = JSON.parse(r.Cuestionario_Medico || '{}').foto || ''; } catch (e) { } return f ? `<img src="${f}" onclick="verFotoPac('${r.ID_Paciente}')" style="width:34px;height:34px;border-radius:50%;object-fit:cover;cursor:pointer;border:1.5px solid var(--cobre)">` : '<div class="av" style="width:34px;height:34px;font-size:12px;background:var(--arena);color:var(--navy)">' + esc((r.Nombre || 'P').charAt(0)) + '</div>'; } },
       { t: 'Paciente', html: (r) => `<b>${esc(r.Nombre)} ${esc(r.Apellidos)}</b>` },
-      { t: 'Teléfono', k: 'Telefono' }, { t: 'Correo', k: 'Correo' }, { t: 'Estatus', html: (r) => badge(r.Estatus) },
+      { t: 'Celular', k: 'Celular' },
+      { t: 'Estatus', html: (r) => puede('Expediente', 2)
+        ? `<button class="bdg-btn" title="Cambiar estatus" onclick="modalEstatusPac('${r.ID_Paciente}','${r.Estatus}')">${badge(r.Estatus)}<span class="ms">expand_more</span></button>`
+        : badge(r.Estatus) },
       { t: 'Acciones', cls: 'acts', html: (r) => {
         const comp = !r.Cuestionario_Medico || r.Cuestionario_Medico === '{}' ? `<button class="btn btn-sm btn-primary" onclick="modalPaciente('${r.ID_Paciente}')">Completar expediente</button>` : '';
         return comp + `<button class="btn btn-sm btn-soft" onclick="verPdfExpediente('${r.ID_Paciente}')">Ver</button><button class="btn btn-sm btn-cobre" onclick="pdfExpediente('${r.ID_Paciente}')">PDF</button>`;
@@ -529,6 +532,18 @@ VISTAS.expediente = async () => {
   if ($('#btnExpPac')) $('#btnExpPac').onclick = () => exportarCSV('Pacientes', ['ID_Paciente', 'Nombre', 'Apellidos', 'Telefono', 'Correo', 'Estatus'], rows);
   render();
   window._pacs = rows;
+};
+
+window.modalEstatusPac = (id, actual) => {
+  const opts = ['Activo', 'Recurrente', 'Inactivo'];
+  abrirModal(`Estatus · ${id}`, `<div class="est-list">${opts.map((e) =>
+    `<button class="est-opt ${e === actual ? 'act' : ''}" onclick="cambiarEstatusPac('${id}','${e}')"><span><b>${e}</b></span></button>`
+  ).join('')}</div>`);
+};
+window.cambiarEstatusPac = async (id, estatus) => {
+  busy(true);
+  try { await rpc('apiGuardar', S.token, 'Pacientes', { ID_Paciente: id, Estatus: estatus }); cerrarModal(); toast(`Estatus → ${estatus}`); VISTAS.expediente(); }
+  catch (e) { toast(e.message, 'err'); } finally { busy(false); }
 };
 
 window.verFotoPac = (id) => {
