@@ -517,7 +517,8 @@ VISTAS.expediente = async () => {
         <div class="tb-left"><div class="search-box"><span class="ms">search</span><input id="qPac" placeholder="Buscar paciente…"></div></div>
         <div class="tb-right">
           ${puede('Expediente', 3) ? `<button class="btn btn-ghost" id="btnExpPac"><span class="ms">download</span>Exportar</button>` : ''}
-          ${puede('Expediente', 2) ? `<button class="btn btn-primary" onclick="modalPaciente()"><span class="ms">person_add</span>Nuevo paciente</button>` : ''}
+          ${puede('Expediente', 2) ? `<button class="btn btn-soft" onclick="modalCargaPacientes()"><span class="ms">upload_file</span>Carga masiva</button>` : ''}
+        ${puede('Expediente', 2) ? `<button class="btn btn-primary" onclick="modalPaciente()"><span class="ms">person_add</span>Nuevo paciente</button>` : ''}
         </div>
       </div>
       <div class="card" id="expTbl"></div>`;
@@ -531,6 +532,31 @@ window.verFotoPac = (id) => {
   const p = (window._pacs || []).find((x) => x.ID_Paciente === id); if (!p) return;
   let f = ''; try { f = JSON.parse(p.Cuestionario_Medico || '{}').foto || ''; } catch (e) { }
   if (f) abrirModal(`${p.Nombre} ${p.Apellidos}`, `<div style="text-align:center"><img src="${f}" style="max-width:100%;max-height:70vh;border-radius:14px"></div>`);
+};
+
+window.modalCargaPacientes = () => {
+  abrirModal('Carga masiva de pacientes (Excel / CSV)', `
+    <form id="fMasPac">
+      <p style="margin-top:0;font-size:12.5px;color:var(--salvia)">Copia las filas desde <b>Excel</b> y pégalas abajo (o sube un archivo <code>.csv</code>). La historia clínica quedará pendiente.<br>
+      <b>Orden de columnas:</b> Nombre | Apellidos | Fecha Nac. (AAAA-MM-DD) | Sexo | Teléfono | Celular | Correo | Domicilio | Ocupación | Seguro | Contacto Emerg. | Parentesco</p>
+      <label class="fld"><span>Subir archivo .csv (opcional)</span><input type="file" id="masCsv" accept=".csv,.txt"></label>
+      <label class="fld"><span>Pegar datos desde Excel *</span><textarea id="masTxt" rows="7" placeholder="Juan&#9;Pérez&#9;1990-05-12&#9;Masculino&#9;5512345678"></textarea></label>
+      <button class="btn btn-primary btn-block" type="submit">Importar pacientes</button>
+    </form>`, '', true);
+  $('#masCsv').onchange = (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader(); r.onload = () => { $('#masTxt').value = r.result; }; r.readAsText(f);
+  };
+  $('#fMasPac').onsubmit = async (e) => {
+    e.preventDefault();
+    const raw = $('#masTxt').value.trim(); if (!raw) return toast('Pega o sube al menos una fila.', 'err');
+    const filas = raw.split(/\r?\n/).filter(Boolean).map((l) => l.includes('\t') ? l.split('\t') : l.split(','));
+    busy(true);
+    try {
+      const res = await rpc('apiCargaMasivaPacientes', S.token, filas);
+      cerrarModal(); toast(`Importados: ${res.agregados} · Omitidos: ${res.omitidos}`); VISTAS.expediente();
+    } catch (err) { toast(err.message, 'err'); } finally { busy(false); }
+  };
 };
 
 /* ==================== NOTAS DE EVOLUCIÓN ==================== */
