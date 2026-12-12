@@ -662,10 +662,9 @@ window.modalPaciente = (id) => {
         <label class="fld"><span>Ocupación</span><input name="Ocupacion" value="${esc(p.Ocupacion)}"></label>
         <label class="fld"><span>Seguro Médico</span><input name="Seguro_Medico" value="${esc(p.Seguro_Medico)}"></label>
         <label class="fld" style="grid-column:1/-1"><span>Domicilio</span><input name="Domicilio" value="${esc(p.Domicilio)}"></label>
-        <label class="fld"><span>Teléfono</span><input name="Telefono" value="${esc(p.Telefono)}"></label>
         <label class="fld"><span>Celular</span><input name="Celular" value="${esc(p.Celular)}"></label>
-        <label class="fld"><span>Correo</span><input type="email" name="Correo" value="${esc(p.Correo)}"></label>
-        <label class="fld"><span>Contacto de Emergencia (Nombre)</span><input name="Contacto_Emergencia" value="${esc(p.Contacto_Emergencia)}"></label>
+        <label class="fld"><span>Número de contacto</span><input name="Telefono" value="${esc(p.Telefono)}"></label>
+        <label class="fld"><span>Contacto de Emergencia</span><input name="Contacto_Emergencia" value="${esc(p.Contacto_Emergencia)}"></label>
         <label class="fld"><span>Parentesco</span><input name="Contacto_Parentesco" value="${esc(p.Contacto_Parentesco)}"></label>
 
         <details style="grid-column:1/-1;background:var(--hueso);border:1.5px solid var(--arena);border-radius:12px;padding:12px" open>
@@ -681,7 +680,7 @@ window.modalPaciente = (id) => {
             <label class="fld"><span>Meses</span><input name="cm_meses" value="${esc(cm.meses || '')}"></label>
             <label class="fld" style="grid-column:1/-1"><span>Motivo de la consulta</span><input name="cm_motivo" value="${esc(cm.motivo || '')}"></label>
             <label class="fld"><span>Último tratamiento dental</span><input name="cm_ult" value="${esc(cm.ult || '')}"></label>
-            <label class="fld"><span>Fecha último tratamiento</span><input type="date" name="cm_ult_f" value="${esc(cm.ult_f || '')}"></label>
+            <label class="fld"><span>Fecha último tratamiento</span><input type="date" name="cm_ult_f" value="${esc(cm.ult_f || '')}" placeholder="Texto o fecha"></label>
             <label class="fld" style="grid-column:1/-1"><span>Frecuencia del cepillado</span><select name="cm_cep"><option value="">—</option><option ${cm.cep === 'Tres veces al día' ? 'selected' : ''}>Tres veces al día</option><option ${cm.cep === 'Dos veces al día' ? 'selected' : ''}>Dos veces al día</option><option ${cm.cep === 'Una vez al día' ? 'selected' : ''}>Una vez al día</option></select></label>
           </div>
           <div style="display:grid;gap:6px;margin-top:6px">
