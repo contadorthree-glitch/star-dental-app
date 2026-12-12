@@ -309,7 +309,8 @@
   table.tbl td { padding: 10px 12px; border-bottom: 1px solid #f0ebe6; vertical-align: middle; }
   table.tbl tr:hover td { background: #faf8f5; }
   .num { text-align: right !important; font-variant-numeric: tabular-nums; }
-  .acts { display: flex; gap: 4px; justify-content: flex-end; white-space: nowrap; }
+  .acts { text-align: right !important; white-space: nowrap; }
+  .acts .btn { margin-left: 4px; }
 
   /* ===== Badges ===== */
   .bdg {

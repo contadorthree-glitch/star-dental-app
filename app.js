@@ -509,7 +509,7 @@ VISTAS.expediente = async () => {
       { t: 'Foto', html: (r) => { let f = ''; try { f = JSON.parse(r.Cuestionario_Medico || '{}').foto || ''; } catch (e) { } return f ? `<img src="${f}" onclick="verFotoPac('${r.ID_Paciente}')" style="width:34px;height:34px;border-radius:50%;object-fit:cover;cursor:pointer;border:1.5px solid var(--cobre)">` : '<div class="av" style="width:34px;height:34px;font-size:12px;background:var(--arena);color:var(--navy)">' + esc((r.Nombre || 'P').charAt(0)) + '</div>'; } },
       { t: 'Paciente', html: (r) => `<b>${esc(r.Nombre)} ${esc(r.Apellidos)}</b>` },
       { t: 'Teléfono', k: 'Telefono' }, { t: 'Correo', k: 'Correo' }, { t: 'Estatus', html: (r) => badge(r.Estatus) },
-      { t: '', cls: 'acts', html: (r) => {
+      { t: 'Acciones', cls: 'acts', html: (r) => {
         const comp = !r.Cuestionario_Medico || r.Cuestionario_Medico === '{}' ? `<button class="btn btn-sm btn-primary" onclick="modalPaciente('${r.ID_Paciente}')">Completar expediente</button>` : '';
         return comp + `<button class="btn btn-sm btn-soft" onclick="verPdfExpediente('${r.ID_Paciente}')">Ver</button><button class="btn btn-sm btn-cobre" onclick="pdfExpediente('${r.ID_Paciente}')">PDF</button>`;
       } }
