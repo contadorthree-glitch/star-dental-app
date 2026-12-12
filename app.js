@@ -814,7 +814,6 @@ window.modalConsentimiento = (p, quest = {}) => {
       if (firmo) quest.ci_firma = cv.toDataURL('image/png');
       await rpc('apiGuardar', S.token, 'Pacientes', { ID_Paciente: p.ID_Paciente, Cuestionario_Medico: JSON.stringify(quest) });
       toast('Consentimiento guardado');
-      descargarBase64(await rpc('apiGenerarPdfConsentimiento', S.token, p.ID_Paciente));
       cerrarModal(); VISTAS.expediente();
     } catch (err) { toast(err.message, 'err'); } finally { busy(false); }
   };
