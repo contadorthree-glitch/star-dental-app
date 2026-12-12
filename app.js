@@ -509,7 +509,10 @@ VISTAS.expediente = async () => {
       { t: 'Foto', html: (r) => { let f = ''; try { f = JSON.parse(r.Cuestionario_Medico || '{}').foto || ''; } catch (e) { } return f ? `<img src="${f}" onclick="verFotoPac('${r.ID_Paciente}')" style="width:34px;height:34px;border-radius:50%;object-fit:cover;cursor:pointer;border:1.5px solid var(--cobre)">` : '<div class="av" style="width:34px;height:34px;font-size:12px;background:var(--arena);color:var(--navy)">' + esc((r.Nombre || 'P').charAt(0)) + '</div>'; } },
       { t: 'Paciente', html: (r) => `<b>${esc(r.Nombre)} ${esc(r.Apellidos)}</b>` },
       { t: 'Teléfono', k: 'Telefono' }, { t: 'Correo', k: 'Correo' }, { t: 'Estatus', html: (r) => badge(r.Estatus) },
-      { t: '', cls: 'acts', html: (r) => `<button class="btn btn-sm btn-soft" onclick="verPdfExpediente('${r.ID_Paciente}')">Ver</button><button class="btn btn-sm btn-cobre" onclick="pdfExpediente('${r.ID_Paciente}')">PDF</button>` }
+      { t: '', cls: 'acts', html: (r) => {
+        const comp = !r.Cuestionario_Medico || r.Cuestionario_Medico === '{}' ? `<button class="btn btn-sm btn-primary" onclick="modalPaciente('${r.ID_Paciente}')">Completar expediente</button>` : '';
+        return comp + `<button class="btn btn-sm btn-soft" onclick="verPdfExpediente('${r.ID_Paciente}')">Ver</button><button class="btn btn-sm btn-cobre" onclick="pdfExpediente('${r.ID_Paciente}')">PDF</button>`;
+      } }
     ], f);
   };
   $('#view').innerHTML = `
@@ -688,7 +691,10 @@ window.modalPaciente = (id) => {
           </div>
         </details>
 
-        <div style="grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px"><button class="btn btn-primary btn-block" type="submit">Guardar</button></div>
+        <div style="grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-soft" type="button" id="pSoloGuardar">Guardar (dejar historia pendiente)</button>
+          <button class="btn btn-primary" type="submit">Guardar y continuar</button>
+        </div>
       </form>`, '', true);
 
   let fotoB64 = cm.foto || '';
@@ -713,25 +719,28 @@ window.modalPaciente = (id) => {
     if (edad >= 0) $('#pEdad').value = edad;
   };
 
-  $('#fPac').onsubmit = async (e) => {
-    e.preventDefault(); busy(true);
+  const guardarPac = async (irAConsentimiento) => {
+    if (!$('#fPac').reportValidity()) return;
+    busy(true);
     try {
-      const raw = Object.fromEntries(new FormData(e.target));
+      const raw = Object.fromEntries(new FormData($('#fPac')));
       const quest = {
-        foto: fotoB64,
-        cond: raw.cm_cond || '', meds: raw.cm_meds || '', emb: raw.cm_emb || '', meses: raw.cm_meses || '',
+        foto: fotoB64, cond: raw.cm_cond || '', meds: raw.cm_meds || '', emb: raw.cm_emb || '', meses: raw.cm_meses || '',
         motivo: raw.cm_motivo || '', ult: raw.cm_ult || '', ult_f: raw.cm_ult_f || '', cep: raw.cm_cep || ''
       };
       PREG_MED.forEach((_, i) => { if (raw['pm_' + i]) quest['pm_' + i] = raw['pm_' + i]; delete raw['pm_' + i]; });
       PREG_DEN.forEach((_, i) => { if (raw['pd_' + i]) quest['pd_' + i] = raw['pd_' + i]; delete raw['pd_' + i]; });
       ['cm_cond', 'cm_meds', 'cm_emb', 'cm_meses', 'cm_motivo', 'cm_ult', 'cm_ult_f', 'cm_cep'].forEach((k) => delete raw[k]);
-      raw.Cuestionario_Medico = JSON.stringify(quest);
+      raw.Cuestionario_Medico = irAConsentimiento ? JSON.stringify(quest) : '';
       if (id) raw.ID_Paciente = id;
       const saved = await rpc('apiGuardar', S.token, 'Pacientes', raw);
       toast('Paciente guardado');
-      modalConsentimiento(saved, quest);
+      if (irAConsentimiento) modalConsentimiento(saved, quest);
+      else { cerrarModal(); VISTAS.expediente(); }
     } catch (err) { toast(err.message, 'err'); } finally { busy(false); }
   };
+  $('#pSoloGuardar').onclick = () => guardarPac(false);
+  $('#fPac').onsubmit = (e) => { e.preventDefault(); guardarPac(true); };
 };
 
 
